@@ -107,7 +107,8 @@ The other machines differ only in the part, the clock and the ports
 python -m pip install -e ".[dev]"
 python -m pytest -q -m "not referee"              # the rules and the kit (seconds)
 python scripts/fetch_references.py                # the judges, the data sheets (never committed)
-OSS_CAD_SUITE=/path/to/oss-cad-suite sh validation/build_referees.sh
+AY8910_GPL_TOOLS=/path/to/emu-tools-gpl/tools/ay8910-python \
+  OSS_CAD_SUITE=/path/to/oss-cad-suite sh validation/build_referees.sh
 python -m pytest -q                               # plus short referee runs
 python scripts/referee.py                         # the synthetic streams, every clock
 python scripts/ssg_referee.py                     # the Yamaha parts' waveforms

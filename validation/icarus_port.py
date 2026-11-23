@@ -6,7 +6,7 @@
 
 Icarus has no ``trireg`` (a net that keeps its last driven value while nothing
 drives it). Each ``trireg [H:L] name;`` becomes a plain ``wire`` with a weak keeper
-on it (``ay_tb_keeper``, in validation/ay_tb.v), which holds the same charge: a
+on it (``ay_tb_keeper``, in ay_tb.v, AY8910_GPL_TOOLS), which holds the same charge: a
 strong driver wins and the keeper follows; with every driver released the keeper's
 value is the net's. Nothing else is touched. The copy lands in
 ``reference/build-referees/`` (ignored) and is never committed.

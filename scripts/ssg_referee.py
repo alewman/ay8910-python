@@ -7,7 +7,8 @@
 
 No die-derived model of the YM2149 itself is published. The nearest silicon is the
 SSG block inside Yamaha's YM2203, which nukeykt transcribed from its die
-(YM2203-LLE, driven by validation/ssg_ref.c). It is the same programmer's model as
+(YM2203-LLE, driven by ssg_ref.c, a GPL tool outside this repository found through
+AY8910_GPL_TOOLS). It is the same programmer's model as
 the YM2149 with the 32-step envelope, but it is not the AY's machine: it serves
 the three tones and the envelope in turn from one shared counter, so *when* inside
 a step a write takes hold differs per register, and it cannot be compared with

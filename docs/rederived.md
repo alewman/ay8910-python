@@ -19,7 +19,7 @@ documents alone.
 - **MEASURED (closed box)**: what the pins of lvd's Verilog model of deathsoft's
   AY-3-8910 die schematic show, run under Icarus Verilog as `ay_ref`
   (lvd2/ay-3-8910_reverse_engineered @ cf8d14d, GPL-3.0; Icarus 14.0 devel from
-  oss-cad-suite 2026-10-05), driven only at its pins by `validation/ay_tb.v`. The
+  oss-cad-suite 2026-10-05), driven only at its pins by `ay_tb.v`. The
   model was built with the repository's existing script and never opened. Its
   verdicts are the *model's*, a transcription of a drawing of the die, not a
   measurement of a chip.

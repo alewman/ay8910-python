@@ -36,7 +36,7 @@ under Icarus Verilog as a black box (`ay_ref`):
 - `validation/build_referees.sh` builds it from the pinned checkout. On the way,
   `validation/icarus_port.py` turns each `trireg` net into a wire with a weak
   keeper, in a git-ignored copy. Icarus has no `trireg`.
-- `validation/ay_tb.v` drives the model's pins from an event file and samples
+- `ay_tb.v` (kept outside this repository since 2026-11-22, below) drives the model's pins from an event file and samples
   them after each falling edge.
 - `scripts/referee.py` runs each stream through both sides and compares them.
 
@@ -49,7 +49,7 @@ The streams:
 
 The Yamaha parts were also compared on waveforms (runs of level and length, not
 clocks) with the SSG block of nukeykt's YM2203-LLE (GPL-2.0), driven by
-`validation/ssg_ref.c`: 208 cases, 0 different. They differ, as recorded, on
+`ssg_ref.c`: 208 cases, 0 different. They differ, as recorded, on
 when inside a step a write takes hold.
 
 So the judges are closed boxes in the comparison. **But the build also read the
@@ -100,8 +100,8 @@ not.
 | `DAC_YM_MEASURED` | ayumi's `YM_dac_table`, a measurement of a real chip | MIT (Peter Sovietov) | **cite**: the MIT notice now sits beside the table (fixed in this audit) |
 | conformance.py, the conformance kit and its 19 examples | own; the traces are this core's output, put to the die model closed-box | own | **clean** |
 | scripts/ (streams, make_examples, mutation, referee, ssg_referee, export_board_streams, fetch_references) | own tooling | own | **clean** |
-| validation/ay_tb.v | own testbench; uses only the model's port names (its interface) | own; drives GPL-3.0 code | **clean**. The built `ay_ref` is a GPL-3.0 combined work, never distributed (charter rule 6) |
-| validation/ssg_ref.c | own harness; uses YM2203-LLE's header, its `fmopn_t` input and output fields and `FMOPN_Clock` (the interface) | own; links GPL-2.0+ code | **clean**. `ssg_ref` is a GPL-2.0+ combined work, never distributed |
+| ay_tb.v (validation/ until 2026-11-22) | own testbench; uses only the model's port names (its interface) | own; drives GPL-3.0 code | **clean**. The built `ay_ref` is a GPL-3.0 combined work, never distributed (charter rule 6) |
+| ssg_ref.c (validation/ until 2026-11-22) | own harness; uses YM2203-LLE's header, its `fmopn_t` input and output fields and `FMOPN_Clock` (the interface) | own; links GPL-2.0+ code | **clean**. `ssg_ref` is a GPL-2.0+ combined work, never distributed |
 | validation/icarus_port.py | own regular expression; the model is copied only into ignored build output | own | **clean** |
 | tests/ | own; no GPL citations | own | **clean** |
 | docs/claims.md, docs/phase0.md, README | cited `ay_model.v:1190` and `fmopn.c:1627-1679, 1846`; phase0.md "Licence (decided)" described reading the GPL judges while writing | | **clean (fixed 2026-11-14)**: restated as closed-box measurements and hardware statements; the `fmopn.c:1627-1679` claim (the YM2203 keeps only the used bits) dropped as unmeasured; phase0.md's account corrected, the reading recorded there and here |
@@ -165,6 +165,15 @@ not been distributed. If the repository goes public after the rewrite, the old
 commits still show an engine written with the GPL model open. Decide with the
 rewrite whether to publish that history (nothing in it is transcribed) or start
 the public history at the rewritten commit.
+
+On 2026-11-22 (the family's history clean-up, wave G) `validation/ay_tb.v` and
+`validation/ssg_ref.c` left this repository and were removed from every commit with
+`git filter-repo`; every other change kept its commit. Each is built together with a GPL
+model (lvd's `ay_model.v`, GPL-3.0-or-later; YM2203-LLE, GPL-2.0-or-later), so by the
+family's rule of 2026-11-19 they are GPL tools. They are kept with the family's other GPL
+tools (emu-tools-gpl, `tools/ay8910-python`), and `validation/build_referees.sh` finds
+them through `AY8910_GPL_TOOLS`. Commit hashes cited from before that date refer to the
+old history, which is kept privately.
 
 ## Missing headers (family-wide, owed)
 

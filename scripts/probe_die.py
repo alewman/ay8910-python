@@ -5,7 +5,7 @@
     python scripts/probe_die.py [--only NAME] [--json FILE]
 
 The die model (``ay_ref``, built by validation/build_referees.sh) is run as a
-closed box: each probe is a stream of bus events (validation/ay_tb.v's kinds) and
+closed box: each probe is a stream of bus events (ay_tb.v's kinds; AY8910_GPL_TOOLS) and
 the answer is what the pins show, the three channel codes, the port pins and the
 bytes read. Nothing here knows how the model is built. The answers are the
 evidence of docs/rederived.md, and this script is how they are remade.

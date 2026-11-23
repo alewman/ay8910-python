@@ -2,7 +2,7 @@
 """Synthetic event streams for the referee (scripts/referee.py), each exercising one thing.
 
 Times are input clocks. An event is ``(clock, kind, a, b)`` with the kinds of
-validation/ay_tb.v. Every stream is a function returning ``(events, clocks)``, so
+ay_tb.v (AY8910_GPL_TOOLS). Every stream is a function returning ``(events, clocks)``, so
 making one costs nothing until it is run.
 """
 

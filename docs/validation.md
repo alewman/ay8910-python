@@ -23,12 +23,13 @@ is given with it.
 | MAME's ay8910 | emulator | read and cited, not run | `reference/src/mame` @ 518bb5e, BSD-3 |
 | dnotq's ym2149_audio | hand-written HDL | read, not run | @ ce6654e, BSD-3 |
 
-`validation/ay_tb.v` and `validation/ssg_ref.c` drive the judges and copy nothing
-(phase0.md, "Licence").
+`ay_tb.v` and `ssg_ref.c` drive the judges and copy nothing (phase0.md, "Licence").
+Built with the judges' GPL code, they are GPL tools, kept outside this repository since
+2026-11-22 and found through `AY8910_GPL_TOOLS` (provenance.md, "History").
 
 ### How the die model is driven
 
-`validation/ay_tb.v` holds /RESET over 32 clocks, then for each clock applies
+`ay_tb.v` holds /RESET over 32 clocks, then for each clock applies
 that clock's events with the clock low, raises and lowers the clock, and samples
 the pins after the falling edge. A write is an address strobe and a data strobe,
 each a fraction of a clock; nothing is held across a clock (phase0.md, decision

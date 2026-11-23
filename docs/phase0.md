@@ -49,8 +49,9 @@ commit or SHA-256.
 
 The core is MIT, like the family. Both judges are GPL: they are fetched, built
 locally (`validation/build_referees.sh`) and run as closed boxes by
-`validation/ay_tb.v` and `validation/ssg_ref.c`, which only drive their pins. No
-code of theirs is here.
+`ay_tb.v` and `ssg_ref.c`, which only drive their pins. No code of theirs is here
+(the two drivers, GPL tools as built, are kept outside this repository since
+2026-11-22: `AY8910_GPL_TOOLS`).
 
 **What happened, for the record.** When this core was built (2026-11-11) the
 judges' sources were also *read* for the chip's behaviour, under the family's
