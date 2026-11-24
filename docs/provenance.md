@@ -172,7 +172,9 @@ On 2026-11-22 (the family's history clean-up, wave G) `validation/ay_tb.v` and
 model (lvd's `ay_model.v`, GPL-3.0-or-later; YM2203-LLE, GPL-2.0-or-later), so by the
 family's rule of 2026-11-19 they are GPL tools. They are kept with the family's other GPL
 tools (emu-tools-gpl, `tools/ay8910-python`), and `validation/build_referees.sh` finds
-them through `AY8910_GPL_TOOLS`. Commit hashes cited from before that date refer to the
+them at their fixed paths there, `$EMU_TOOLS_GPL/tools/ay8910-python/ay_tb.v` and
+`ssg_ref.c` (one variable per tool repository, emu-tools `docs/contract.md` section 5, since
+2026-11-24; the old `AY8910_GPL_TOOLS` is retired). Commit hashes cited from before that date refer to the
 old history, which is kept privately.
 
 ## Missing headers (family-wide, owed)

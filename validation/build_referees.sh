@@ -8,8 +8,11 @@
 # The binaries land in reference/build-referees/ (git-ignored). Nothing of the
 # referees' sources is copied into this repository. The two files that drive them,
 # ay_tb.v and ssg_ref.c, are built with GPL code, so they are GPL tools kept outside
-# this repository since 2026-11-22 (docs/provenance.md, "History"): AY8910_GPL_TOOLS
-# names the folder that holds them (emu-tools-gpl's tools/ay8910-python).
+# this repository since 2026-11-22 (docs/provenance.md, "History"), at their fixed
+# paths in the GPL tool repository EMU_TOOLS_GPL names:
+# $EMU_TOOLS_GPL/tools/ay8910-python/ay_tb.v and .../ssg_ref.c (one variable per
+# tool repository, emu-tools docs/contract.md section 5). Without them the script
+# stops with status 3 (a missing input).
 #
 # ay_ref needs Icarus Verilog (iverilog, vvp) on the PATH or under $OSS_CAD_SUITE/bin
 # (the YosysHQ oss-cad-suite bundle has both). Icarus has no `trireg`, so the
@@ -21,7 +24,17 @@ set -e
 root=$(cd "$(dirname "$0")/.." && pwd)
 src="$root/reference/src"
 out="$root/reference/build-referees"
-tools=${AY8910_GPL_TOOLS:?ay_tb.v and ssg_ref.c are GPL tools kept outside this repository: set AY8910_GPL_TOOLS}
+if [ -z "${EMU_TOOLS_GPL:-}" ]; then
+    echo "ay_tb.v and ssg_ref.c are GPL tools kept outside this repository: set EMU_TOOLS_GPL (expects \$EMU_TOOLS_GPL/tools/ay8910-python/ay_tb.v and ssg_ref.c)" >&2
+    exit 3
+fi
+tools="$EMU_TOOLS_GPL/tools/ay8910-python"
+for file in ay_tb.v ssg_ref.c; do
+    if [ ! -f "$tools/$file" ]; then
+        echo "$tools/$file not found (EMU_TOOLS_GPL names a checkout of emu-tools-gpl)" >&2
+        exit 3
+    fi
+done
 mkdir -p "$out"
 [ -n "$OSS_CAD_SUITE" ] && PATH="$OSS_CAD_SUITE/bin:$PATH"
 

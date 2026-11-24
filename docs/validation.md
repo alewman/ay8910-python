@@ -25,7 +25,7 @@ is given with it.
 
 `ay_tb.v` and `ssg_ref.c` drive the judges and copy nothing (phase0.md, "Licence").
 Built with the judges' GPL code, they are GPL tools, kept outside this repository since
-2026-11-22 and found through `AY8910_GPL_TOOLS` (provenance.md, "History").
+2026-11-22 and found at `$EMU_TOOLS_GPL/tools/ay8910-python/` (provenance.md, "History").
 
 ### How the die model is driven
 
