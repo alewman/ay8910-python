@@ -16,8 +16,8 @@ is given with it.
 
 | Oracle | Tier | Role | Pin |
 | --- | --- | --- | --- |
-| deathsoft's schematic of the AY-3-8910 and lvd's Verilog model of it | die-derived | **the judge**: three codes, sixteen port pins and every read, at every input clock | `reference/src/ay-3-8910_reverse_engineered` @ cf8d14d, GPL-3.0, run under Icarus Verilog 14.0 (devel, oss-cad-suite 2026-10-05) as `ay_ref` |
-| The SSG of nukeykt's YM2203-LLE | die-derived, one chip removed | Yamaha's silicon: what each register setting sounds like | `reference/src/YM2203-LLE` @ 817387f, GPL-2.0, built as `ssg_ref` |
+| deathsoft's schematic of the AY-3-8910 and lvd's Verilog model of it | die-derived | **the judge**: three codes, sixteen port pins and every read, at every input clock | https://github.com/lvd2/ay-3-8910_reverse_engineered @ cf8d14d, GPL-3.0, run under Icarus Verilog 14.0 (devel, oss-cad-suite 2026-10-05) as `ay_ref`, built since 2026-11-24 by the ay-die-model tool (emu-tools-gpl), not fetched here |
+| The SSG of nukeykt's YM2203-LLE | die-derived, one chip removed | Yamaha's silicon: what each register setting sounds like | https://github.com/nukeykt/YM2203-LLE @ 817387f, GPL-2.0, built as `ssg_ref`, since 2026-11-24 by the ym2203-lle tool (emu-tools-gpl), not fetched here |
 | rainwarrior's hardware tests of the 5B (NESdev wiki, with forum posts) | hardware | the 5B's rules, as far as a recording shows them | `reference/docs/Sunsoft_5B_audio.wiki` (SHA-256 in `scripts/fetch_references.py`) |
 | GI's data sheet, Yamaha's catalog | manufacturer | the programmer's model; Yamaha's DAC ladder | `reference/docs/*.pdf` |
 | MAME's ay8910 | emulator | read and cited, not run | `reference/src/mame` @ 518bb5e, BSD-3 |
@@ -25,7 +25,9 @@ is given with it.
 
 `ay_tb.v` and `ssg_ref.c` drive the judges and copy nothing (phase0.md, "Licence").
 Built with the judges' GPL code, they are GPL tools, kept outside this repository since
-2026-11-22 and found at `$EMU_TOOLS_GPL/tools/ay8910-python/` (provenance.md, "History").
+2026-11-22 and found at `$EMU_TOOLS_GPL/tools/ay8910-python/` (provenance.md, "History"). Since
+2026-11-24 the two tools `ay-die-model` and `ym2203-lle` fetch the models and build both programs
+(`build/ay_ref`, `build/ssg_ref`), which `validation/build_referees.sh` calls and the scripts run.
 
 ### How the die model is driven
 

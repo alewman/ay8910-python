@@ -3,8 +3,8 @@
 """Run event streams through the core and the AY-3-8910's die model, clock by clock.
 
 A stream is a sorted list of ``(clock, kind, a, b)`` events; an event is applied
-before the input clock it names (ay_tb.v's convention;
-$EMU_TOOLS_GPL/tools/ay8910-python/). Both sides start from /RESET and run ``clocks``
+before the input clock it names (the testbench's convention: the ay-die-model tool's
+README in emu-tools-gpl). Both sides start from /RESET and run ``clocks``
 input clocks. Compared at every clock: the three channels' DAC codes and the sixteen port
 pins; and, in order, every byte read. The result is the first clock that differs, or None.
 
@@ -32,10 +32,12 @@ from pathlib import Path
 from ay8910_python import AY8910, PSG, VARIANTS, PSGVariant
 
 ROOT = Path(__file__).resolve().parent.parent
-REFEREE = ROOT / "reference" / "build-referees" / "ay_ref"
+#: The referee as its GPL tool builds it (ay-die-model 0.1.0: $EMU_TOOLS_GPL/tools/
+#: ay-die-model/build.sh, which fetches lvd2's model cf8d14d and applies the keeper patch;
+#: validation/build_referees.sh calls it). Without EMU_TOOLS_GPL the path does not exist.
+REFEREE = Path(os.environ.get("EMU_TOOLS_GPL", "/nonexistent")) / "tools" / "ay-die-model" / "build" / "ay_ref"
 
-#: The event kinds (ay_tb.v, a GPL tool outside this repository:
-#: $EMU_TOOLS_GPL/tools/ay8910-python/).
+#: The event kinds (the testbench's, described in the ay-die-model tool's README).
 WRITE, READ, PINS_A, PINS_B, RESET, SELECT, WRITE_DATA, READ_DATA = range(8)
 
 Event = tuple[int, int, int, int]

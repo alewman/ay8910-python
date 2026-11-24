@@ -2,6 +2,10 @@
 # SPDX-License-Identifier: MIT
 """Make a copy of a Verilog file that Icarus Verilog can run: ``trireg`` to a keeper.
 
+Retired 2026-11-24: validation/build_referees.sh no longer runs it. The ay-die-model tool
+in emu-tools-gpl applies the same keeper change as its own patch when it builds ``ay_ref``
+(this repository no longer fetches the model). Kept as the record of how the change was made.
+
     python validation/icarus_port.py IN.v OUT.v
 
 Icarus has no ``trireg`` (a net that keeps its last driven value while nothing

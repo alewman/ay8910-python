@@ -7,8 +7,8 @@
 
 No die-derived model of the YM2149 itself is published. The nearest silicon is the
 SSG block inside Yamaha's YM2203, which nukeykt transcribed from its die
-(YM2203-LLE, driven by ssg_ref.c, a GPL tool outside this repository found through
-$EMU_TOOLS_GPL/tools/ay8910-python/). It is the same programmer's model as
+(YM2203-LLE, driven by ssg_ref, the ym2203-lle tool in emu-tools-gpl, found through
+$EMU_TOOLS_GPL/tools/ym2203-lle/; see its README). It is the same programmer's model as
 the YM2149 with the 32-step envelope, but it is not the AY's machine: it serves
 the three tones and the envelope in turn from one shared counter, so *when* inside
 a step a write takes hold differs per register, and it cannot be compared with
@@ -31,6 +31,7 @@ of that with a musical consequence, the envelope's restart, where the dies diffe
 from __future__ import annotations
 
 import argparse
+import os
 import struct
 import subprocess
 import sys
@@ -40,7 +41,10 @@ from pathlib import Path
 from ay8910_python import CLOCKS_PER_STEP, PSG, SUNSOFT_5B, YM2149, PSGVariant
 
 ROOT = Path(__file__).resolve().parent.parent
-REFEREE = ROOT / "reference" / "build-referees" / "ssg_ref"
+#: The referee as its GPL tool builds it (ym2203-lle 0.1.0: $EMU_TOOLS_GPL/tools/ym2203-lle/
+#: build.sh, which fetches YM2203-LLE 817387f itself; validation/build_referees.sh calls it).
+#: Without EMU_TOOLS_GPL the path does not exist and the referee counts as not built.
+REFEREE = Path(os.environ.get("EMU_TOOLS_GPL", "/nonexistent")) / "tools" / "ym2203-lle" / "build" / "ssg_ref"
 
 #: (step, register, value), at most one to a step.
 Write = tuple[int, int, int]

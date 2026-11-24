@@ -6,8 +6,8 @@
     python scripts/fetch_references.py --verify   # only check what is there
 
 Into ``reference/`` (ignored). The two judges are GPL (lvd2's AY-3-8910 model
-GPL-3.0, Nuked's YM2203-LLE GPL-2.0): read and run as referees here, never copied
-into this repository. MAME's ay8910 (BSD-3-Clause), dnotq's ym2149_audio
+GPL-3.0, Nuked's YM2203-LLE GPL-2.0): run as referees, never opened, and since
+2026-11-24 fetched and built by their GPL tools, not here. MAME's ay8910 (BSD-3-Clause), dnotq's ym2149_audio
 (BSD-3-Clause) and ayumi (MIT) are read and cited. The documents are checked by
 SHA-256; the wiki pages are snapshots of pages that change, so a mismatch there
 means the page was edited since, not that the fetch failed, and the forum
@@ -29,20 +29,9 @@ MAME = "518bb5e53379c124833415da5cb2d22d6acf845a"
 MAME_RAW = f"https://raw.githubusercontent.com/mamedev/mame/{MAME}/src/devices/sound"
 
 REPOS = [
-    {
-        "path": "ay-3-8910_reverse_engineered",
-        "url": "https://github.com/lvd2/ay-3-8910_reverse_engineered",
-        "rev": "cf8d14db0aec5ae86ed4f4e6e67bf14c40a42d77",
-        "why": "deathsoft's schematic of the AY-3-8910 from its die and lvd's Verilog "
-        "model of it: the AY judge. GPL-3.0.",
-    },
-    {
-        "path": "YM2203-LLE",
-        "url": "https://github.com/nukeykt/YM2203-LLE",
-        "rev": "817387fd89affd0db5331034d6ae04d919e25a5e",
-        "why": "nukeykt's YM2203C from its die; its SSG block is Yamaha's own PSG: "
-        "the judge of the Yamaha parts' steps. GPL-2.0.",
-    },
+    # The two judges, lvd2/ay-3-8910_reverse_engineered (GPL-3.0+, cf8d14d) and
+    # nukeykt/YM2203-LLE (GPL-2.0+, 817387f), are not fetched since 2026-11-24 (Aubrey):
+    # their GPL tools (ay-die-model, ym2203-lle in emu-tools-gpl) fetch and build them.
     {
         "path": "ym2149_audio",
         "url": "https://github.com/dnotq/ym2149_audio",

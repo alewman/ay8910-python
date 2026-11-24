@@ -70,7 +70,9 @@ elsewhere. From then on both judges are **closed box only**.
 Icarus Verilog has no `trireg` nets, which the die model uses for stored charge.
 `validation/icarus_port.py` makes a build-time copy of the model, in the ignored
 build folder, with each `trireg` turned into a wire and a weak keeper; the regular
-expression that does it contains none of the model's text.
+expression that does it contains none of the model's text. (Since 2026-11-24 the
+ay-die-model tool in emu-tools-gpl makes the same change as its patch and builds `ay_ref`;
+this repository no longer fetches the model.)
 
 ## The judges, and why these
 

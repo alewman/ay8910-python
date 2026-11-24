@@ -177,6 +177,27 @@ them at their fixed paths there, `$EMU_TOOLS_GPL/tools/ay8910-python/ay_tb.v` an
 2026-11-24; the old `AY8910_GPL_TOOLS` is retired). Commit hashes cited from before that date refer to the
 old history, which is kept privately.
 
+## Closed-box sources removed (2026-11-24)
+
+Aubrey's rule of 2026-11-24: an MIT repository does not download or keep the source of
+anything the family's `sources.md` marks closed box only. The two judges' tools in
+emu-tools-gpl now fetch and build them: `ay-die-model` 0.1.0 (lvd2's model,
+https://github.com/lvd2/ay-3-8910_reverse_engineered @ `cf8d14db0aec5ae86ed4f4e6e67bf14c40a42d77`,
+with the trireg-keeper change as its patch) and `ym2203-lle` 0.1.0
+(https://github.com/nukeykt/YM2203-LLE @ `817387fd89affd0db5331034d6ae04d919e25a5e`). So both
+pins left `scripts/fetch_references.py`; `validation/build_referees.sh` calls the tools'
+`build.sh` and compiles nothing; `scripts/referee.py` and `scripts/ssg_referee.py` run
+`$EMU_TOOLS_GPL/tools/ay-die-model/build/ay_ref` and `.../ym2203-lle/build/ssg_ref`;
+`validation/icarus_port.py`'s step is retired (kept as the record). The fetched trees and the
+old build outputs moved aside unopened, outside the repository.
+
+Gated before and after: `ssg_ref` is byte-identical (sha1 `7145b594`) and
+`scripts/ssg_referee.py` prints identical verdicts (208 cases per die, 0 differ); seven of
+`scripts/referee.py`'s streams (silence through envelope_shapes) give identical results on
+both `ay_ref` builds (the full run takes hours under vvp and was not repeated); the tests
+and `fetch_references.py --verify` pass. Values stay OBSERVED (cf8d14d via ay-die-model 0.1.0;
+817387f via ym2203-lle 0.1.0).
+
 ## Missing headers (family-wide, owed)
 
 No source file carries an SPDX header (charter rule 2). Not fixed here.
