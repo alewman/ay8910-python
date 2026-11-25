@@ -128,9 +128,12 @@ Adoption by famicom-python is next, in that board's own session.
 ## Licence
 
 MIT. The two judges, lvd and deathsoft's AY-3-8910 model (GPL-3.0) and nukeykt's
-YM2203-LLE (GPL-2.0), are fetched into `reference/`, built locally and run as
+YM2203-LLE (GPL-2.0), are fetched and built by their GPL tools in emu-tools-gpl
+(since 2026-11-24; nothing of them is fetched into this repository) and run as
 closed boxes: driven at their pins, their sources not read and nothing of them
-copied. They were read when the core was first built; the four behaviours that
+copied. The YM2149's measured DAC table is ayumi's (MIT, Peter Sovietov); its
+notice is kept beside it and in [NOTICE.md](NOTICE.md), with the credits for the
+facts read in MAME's BSD-3-Clause `ay8910.cpp`. They were read when the core was first built; the four behaviours that
 reading informed were re-derived from the pins and the documents and rewritten
 on 2026-11-14 ([docs/rederived.md](docs/rederived.md),
 [docs/provenance.md](docs/provenance.md), [docs/phase0.md](docs/phase0.md),

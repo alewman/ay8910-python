@@ -96,7 +96,7 @@ not.
 | Mixer (chip.py:399-421) | GI data sheet; Yamaha's `2v + 1` from the catalog | manufacturer | **clean** |
 | Parts as data: 8912/8913 pinouts, YM2149 /SEL and all-bits read-back, the 5B (variants.py) | GI data sheet; Yamaha catalog; MAME's prose "YM2149: no anomaly"; the wiki | manufacturer; BSD-3-Clause; wiki | **clean** |
 | `DAC_AY_MEASURED` | Matthew Westcott's 2001 measurement, public domain by him, quoted in MAME ay8910.cpp | public domain (via BSD-3-Clause) | **clean** (cited) |
-| `DAC_AY_LOGARITHMIC`, `DAC_YM_DATASHEET`, `DAC_5B` | GI's "logarithmic steps"; Yamaha Fig. 1; the wiki's 1.5 dB with codes 0 and 1 silent | manufacturer; wiki | **clean**. The `fmopn.c:1846` citation replaced 2026-11-14 by a closed-box run of `ssg_ref` (one 32-step ramp shows 31 levels, the lowest 0) |
+| `DAC_AY_LOGARITHMIC`, `DAC_YM_DATASHEET`, `DAC_5B` | GI's "logarithmic steps"; Yamaha Fig. 1; the wiki's 1.5 dB with codes 0 and 1 silent | manufacturer; wiki | **clean**. A line citation into YM2203-LLE's C source replaced 2026-11-14 by a closed-box run of `ssg_ref` (one 32-step ramp shows 31 levels, the lowest 0) |
 | `DAC_YM_MEASURED` | ayumi's `YM_dac_table`, a measurement of a real chip | MIT (Peter Sovietov) | **cite**: the MIT notice now sits beside the table (fixed in this audit) |
 | conformance.py, the conformance kit and its 19 examples | own; the traces are this core's output, put to the die model closed-box | own | **clean** |
 | scripts/ (streams, make_examples, mutation, referee, ssg_referee, export_board_streams, fetch_references) | own tooling | own | **clean** |
@@ -104,7 +104,7 @@ not.
 | ssg_ref.c (validation/ until 2026-11-22) | own harness; uses YM2203-LLE's header, its `fmopn_t` input and output fields and `FMOPN_Clock` (the interface) | own; links GPL-2.0+ code | **clean**. `ssg_ref` is a GPL-2.0+ combined work, never distributed |
 | validation/icarus_port.py | own regular expression; the model is copied only into ignored build output | own | **clean** |
 | tests/ | own; no GPL citations | own | **clean** |
-| docs/claims.md, docs/phase0.md, README | cited `ay_model.v:1190` and `fmopn.c:1627-1679, 1846`; phase0.md "Licence (decided)" described reading the GPL judges while writing | | **clean (fixed 2026-11-14)**: restated as closed-box measurements and hardware statements; the `fmopn.c:1627-1679` claim (the YM2203 keeps only the used bits) dropped as unmeasured; phase0.md's account corrected, the reading recorded there and here |
+| docs/claims.md, docs/phase0.md, README | cited the AY model's Verilog once and YM2203-LLE's C source twice, by line; phase0.md "Licence (decided)" described reading the GPL judges while writing | | **clean (fixed 2026-11-14)**: restated as closed-box measurements and hardware statements; the claim taken from YM2203-LLE's source (the YM2203 keeps only the used bits) dropped as unmeasured; phase0.md's account corrected, the reading recorded there and here |
 
 Counts at the wave-1 audit: **clean 15, cite 2, rewrite 4, unclear 0**. After
 the re-derivation of 2026-11-14 (below): **clean 20** (four re-derived, the docs
@@ -164,7 +164,10 @@ The remote (github.com/alewman/ay8910-python) is **private**, so the history has
 not been distributed. If the repository goes public after the rewrite, the old
 commits still show an engine written with the GPL model open. Decide with the
 rewrite whether to publish that history (nothing in it is transcribed) or start
-the public history at the rewritten commit.
+the public history at the rewritten commit. (Settled: Aubrey reset the history to a
+single commit of the re-derived tree, `e244a09`, and made the repository public; the
+2026-11-22 filter below rewrote that commit as `e9420aa`. The old history is the local
+branch `old-history`, never pushed; see the 2026-11-25 pass.)
 
 On 2026-11-22 (the family's history clean-up, wave G) `validation/ay_tb.v` and
 `validation/ssg_ref.c` left this repository and were removed from every commit with
@@ -200,7 +203,9 @@ and `fetch_references.py --verify` pass. Values stay OBSERVED (cf8d14d via ay-di
 
 ## Missing headers (family-wide, owed)
 
-No source file carries an SPDX header (charter rule 2). Not fixed here.
+No source file carries an SPDX header (charter rule 2). Not fixed here. (Settled
+2026-11-19, 809986f: every code, test, script and CI file reads
+`SPDX-License-Identifier: MIT`; see the 2026-11-25 pass below.)
 
 ## Citation fix made in this audit
 
@@ -222,6 +227,69 @@ No source file carries an SPDX header (charter rule 2). Not fixed here.
 | Yamaha YM2149 catalog LSI-2121492 | manufacturer document | **facts only** |
 | NESdev wiki: Sunsoft 5B audio, Sunsoft FME-7, NSFe | public domain (wiki disclaimer) | **facts only** (rainwarrior's hardware results) |
 | NESdev forum threads 17741 and 17745 (rainwarrior) | forum posts | **facts only**. The forum bans AI-written posts; reading is unaffected. Never post there as the model |
-| bbbradsmith/nes-audio-tests (rainwarrior's 5B test ROMs) | test programs, licence not checked | **run only** (closed box), never committed |
+| bbbradsmith/nes-audio-tests (rainwarrior's 5B test ROMs) | its readme: "may be freely redistributed and modified for any purpose"; credit appreciated (sources.md, checked by famicom-python) | **run only** (closed box), never committed |
 | *Gimmick!* (Sunsoft) | commercial ROM | **run only**, from the player's set via the environment, never committed |
 | Icarus Verilog, oss-cad-suite | GPL / ISC (tools) | **tool**; running it does not touch our licence |
+
+## Re-audit of 2026-11-25 (the pass families.md names as owed)
+
+**Method.** The audit of 2026-11-14 above, repeated on the repository as it now stands
+(`main` at 342ac6a plus this pass) by the method of emulator-lineage
+`docs/provenance-audit-2026-11.md`: every outside source the code and docs cite or fetch,
+checked against emulator-lineage `docs/sources.md`; the git history of `main` and of every
+local branch (messages, added and deleted paths, GPL licence text, file-and-line citations of
+GPL code); the LICENSE file, SPDX headers and notices. No GPL source was opened, and nothing
+in `reference/` or `trash/` was read beyond file names and the `license:` lines of MAME's two
+files. Judged from this repository's own code, docs and history.
+
+**Sources cited or fetched, against sources.md.**
+
+| Source | How this repository uses it | sources.md | Verdict |
+| --- | --- | --- | --- |
+| lvd2/ay-3-8910_reverse_engineered (lvd's Verilog of deathsoft's schematic) | the AY judge, run as a closed box through emu-tools-gpl `ay-die-model`; not fetched here since 2026-11-24 | GPL-3.0+, closed box only (row present) | **clean**: matches |
+| deathsoft's schematic (inside the same repository) | read as a drawing of the die in the 2026-11-14 re-derivation's allowed list; the re-derivation used probes and documents | not listed separately | **clean**; row added to sources.md (facts only, as a drawing) |
+| nukeykt/YM2203-LLE | the SSG judge, closed box through emu-tools-gpl `ym2203-lle` | GPL-2.0+, closed box only (row present) | **clean**: matches |
+| MAME `sound/ay8910.cpp`, `.h` at `518bb5e` | fetched to the git-ignored `reference/src/mame/`; hardware statements in its prose cited as facts; Westcott's voltages quoted from it | the MAME row says per-file check; these two files' `license:` lines read `BSD-3-Clause` (checked 2026-11-25) | **cite**: credited in NOTICE.md (new); row added to sources.md |
+| ayumi (Peter Sovietov) at `07c08b4` | `DAC_YM_MEASURED` is its table | not listed | **cite**: MIT notice beside the table and in NOTICE.md; a second header line in `variants.py` names it; row added to sources.md |
+| dnotq/ym2149_audio (Matthew Hagerty) at `ce6654e` | fetched as a detector; read, nothing taken | not listed | **clean**; row added to sources.md (BSD-3-Clause, code OK with notice) |
+| Matthew Westcott's voltages (2001) | `DAC_AY_MEASURED` | not listed | **clean** (public domain, credited in NOTICE.md); row added |
+| GI data sheet, Yamaha YM2149 catalog | facts | not listed | **clean**; row added (manufacturer documents, facts only) |
+| NESdev wiki pages, forum threads 17741 and 17745 | facts (rainwarrior's hardware verifications) | NESdev wiki: CC BY-SA, facts only | **clean**. The tables above call the wiki "public domain"; sources.md records CC BY-SA. Facts only either way, and nothing of its text is copied |
+| nes-audio-tests (rainwarrior) at `99ef107` | the 5B programs behind the board streams; fetched, never committed | row present (free to redistribute; credit appreciated) | **clean**; credited in NOTICE.md |
+| *Gimmick!* | streams recorded from it in famicom-python, local only (`validation/streams/`, git-ignored) | commercial ROMs: never shipped | **clean** |
+| Icarus Verilog | runs the AY judge (inside the GPL tool now) | a tool | **clean** |
+
+**History.** `main` is five commits (e9420aa, the single-commit reset of 2026-11-14 as
+rewritten by the 2026-11-22 filter, then 809986f, a3bb485, e12c44a, 342ac6a). No commit adds
+or deletes a third-party file, a GPL licence text, or anything under `reference/`; the two
+GPL harness files are in no commit (filtered 2026-11-22). The only file-and-line citations of
+GPL code in the history are the two table cells of this document that recorded the removed
+citations (`docs/provenance.md` since e9420aa); this pass restates them without the line
+numbers. The account of reading the AY model while first writing the engine stays, in
+phase0.md and above, as the record. Not on GitHub: the local branch `old-history` (10
+commits, 2026-11-11 to 2026-11-14, no common ancestor with `main`) is the pre-reset history
+the reset commit calls "kept privately": the engine as first written with the AY model's
+source open and its line citations. It must never be pushed (see findings).
+
+**Licence files and headers.** LICENSE (MIT) present. Every code, test, script and CI file
+carries `SPDX-License-Identifier: MIT` within its first five lines (0 missing, checked
+2026-11-25). `variants.py` holds ayumi's table (MIT, the same licence), so its SPDX line stays
+`MIT` and its second line now names the source and where the notice is kept (methodology,
+"Licence files and headers"). NOTICE.md added (ayumi's notice; the credits).
+
+**Verdicts at this pass:** clean 20, cite 1 (`DAC_YM_MEASURED`, notice in place and now in
+NOTICE.md), rewrite 0, unclear 0, as on 2026-11-14; the two judges' harnesses left the
+repository (GPL tools) and the closed-box pins left `fetch_references.py`, both clean.
+
+**Findings for Aubrey (no code changed):**
+
+1. `old-history` (local branch) holds the engine written with the GPL model's source open.
+   A `git push --all` or `--mirror` from this checkout would publish it. Proposed: bundle it
+   into `/data/backup/` beside the other pre-rewrite bundles (wave F's shape) and delete the
+   branch, or keep it and never push with `--all`.
+2. `trash/` (git-ignored, inside the checkout) holds `chip.py.20b0fe9` and
+   `chip.py.moved-aside`, the flagged pre-re-derivation module the 2026-11-14 session copied
+   aside unread. Proposed: move them to the same backup, out of the working tree.
+3. `reference/src/` (git-ignored) still holds the permissive checkouts (MAME's two files,
+   ayumi, ym2149_audio, nes-audio-tests); no closed-box tree is in it (checked by name).
+   Nothing to do.
