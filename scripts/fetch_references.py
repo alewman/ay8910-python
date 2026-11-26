@@ -7,8 +7,9 @@
 
 Into ``reference/`` (ignored). The two judges are GPL (lvd2's AY-3-8910 model
 GPL-3.0, Nuked's YM2203-LLE GPL-2.0): run as referees, never opened, and since
-2026-11-24 fetched and built by their GPL tools, not here. MAME's ay8910 (BSD-3-Clause), dnotq's ym2149_audio
-(BSD-3-Clause) and ayumi (MIT) are read and cited. The documents are checked by
+2026-11-24 fetched and built by their GPL tools, not here. MAME's ay8910
+(BSD-3-Clause), dnotq's ym2149_audio (BSD-3-Clause) and ayumi (MIT) are read and
+cited. The documents are checked by
 SHA-256; the wiki pages are snapshots of pages that change, so a mismatch there
 means the page was edited since, not that the fetch failed, and the forum
 threads, which never fetch the same twice, carry no pin at all.

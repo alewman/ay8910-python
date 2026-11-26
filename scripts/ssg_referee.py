@@ -44,7 +44,13 @@ ROOT = Path(__file__).resolve().parent.parent
 #: The referee as its GPL tool builds it (ym2203-lle 0.1.0: $EMU_TOOLS_GPL/tools/ym2203-lle/
 #: build.sh, which fetches YM2203-LLE 817387f itself; validation/build_referees.sh calls it).
 #: Without EMU_TOOLS_GPL the path does not exist and the referee counts as not built.
-REFEREE = Path(os.environ.get("EMU_TOOLS_GPL", "/nonexistent")) / "tools" / "ym2203-lle" / "build" / "ssg_ref"
+REFEREE = (
+    Path(os.environ.get("EMU_TOOLS_GPL", "/nonexistent"))
+    / "tools"
+    / "ym2203-lle"
+    / "build"
+    / "ssg_ref"
+)
 
 #: (step, register, value), at most one to a step.
 Write = tuple[int, int, int]

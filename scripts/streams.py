@@ -2,8 +2,8 @@
 """Synthetic event streams for the referee (scripts/referee.py), each exercising one thing.
 
 Times are input clocks. An event is ``(clock, kind, a, b)`` with the kinds of
-the testbench (the ay-die-model tool's README in emu-tools-gpl). Every stream is a function returning
-``(events, clocks)``, so making one costs nothing until it is run.
+the testbench (the ay-die-model tool's README in emu-tools-gpl). Every stream is a
+function returning ``(events, clocks)``, so making one costs nothing until it is run.
 """
 
 from __future__ import annotations

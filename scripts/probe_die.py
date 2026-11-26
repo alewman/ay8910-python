@@ -6,9 +6,10 @@
 
 The die model (``ay_ref``, built by the ay-die-model tool, which
 validation/build_referees.sh calls) is run as a closed box: each probe is a stream of
-bus events (the testbench's kinds: the ay-die-model tool's README in emu-tools-gpl) and the answer is what the pins show, the three
-channel codes, the port pins and the bytes read. Nothing here knows how the model is
-built. The answers are the evidence of docs/rederived.md, and this script is how they are remade.
+bus events (the testbench's kinds: the ay-die-model tool's README in emu-tools-gpl)
+and the answer is what the pins show, the three channel codes, the port pins and the
+bytes read. Nothing here knows how the model is built. The answers are the evidence of
+docs/rederived.md, and this script is how they are remade.
 
 Every probe starts from /RESET (the power-on one, or a pulse between probes), so
 its times are input clocks after /RESET is released: an event at ``t`` lands

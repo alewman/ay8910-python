@@ -35,7 +35,13 @@ ROOT = Path(__file__).resolve().parent.parent
 #: The referee as its GPL tool builds it (ay-die-model 0.1.0: $EMU_TOOLS_GPL/tools/
 #: ay-die-model/build.sh, which fetches lvd2's model cf8d14d and applies the keeper patch;
 #: validation/build_referees.sh calls it). Without EMU_TOOLS_GPL the path does not exist.
-REFEREE = Path(os.environ.get("EMU_TOOLS_GPL", "/nonexistent")) / "tools" / "ay-die-model" / "build" / "ay_ref"
+REFEREE = (
+    Path(os.environ.get("EMU_TOOLS_GPL", "/nonexistent"))
+    / "tools"
+    / "ay-die-model"
+    / "build"
+    / "ay_ref"
+)
 
 #: The event kinds (the testbench's, described in the ay-die-model tool's README).
 WRITE, READ, PINS_A, PINS_B, RESET, SELECT, WRITE_DATA, READ_DATA = range(8)
