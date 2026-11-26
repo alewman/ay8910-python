@@ -122,8 +122,9 @@ and on the PATH. The board streams are remade with
 `scripts/export_board_streams.py` ([docs/validation.md](docs/validation.md)) and
 stay local.
 
-**Status** (2026-11-11): rungs 0-4 hold, locally; nothing is pushed or published.
-Adoption by famicom-python is next, in that board's own session.
+**Status** (2026-11-25): rungs 0-4 hold (the runs are dated in
+[docs/validation.md](docs/validation.md)). famicom-python's mapper 69 uses this core,
+pinned at `a3bb485`; ay8910-rust transcribes the same commit.
 
 ## Licence
 
