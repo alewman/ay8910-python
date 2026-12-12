@@ -1,5 +1,9 @@
 # ay8910-python
 
+> **Lineage:** **ay8910-python** → ay8910-rust · board: vectrex-python; ay8910-rust is pinned by
+> famicom-rust and famicom-rust-fast (mapper 69) and gamate-rust · fixes start here and flow down
+> by merges · [family charter](https://github.com/alewman/emulator-lineage/blob/main/docs/charter.md)
+
 A readable, pure-Python reference core of General Instrument's **AY-3-8910**
 programmable sound generator and its relatives: the **AY-3-8912** and **8913**
 (the same die in fewer pins), Yamaha's **YM2149** (a 32-step envelope and a pin
