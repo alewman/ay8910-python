@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: MIT -->
 # Conformance: proving another core is the same chip
 
 This page is for someone writing this chip in another language (the family's Rust

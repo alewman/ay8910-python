@@ -1,4 +1,9 @@
+<!-- SPDX-License-Identifier: MIT -->
 # Validation: the oracles, the ladder, and every run
+
+> **Read with [status.md](status.md) (2026-12-22).** The commit names on this page (`55cf7b2`,
+> `667d769`, `fb4279d`) belong to the history before the reset of 2026-11-14 and are not in
+> this repository; status.md says what was rerun since and at which commit.
 
 All runs are of 2026-11-11, on PyPy 7.3.23 (Python 3.11.15) unless a line says
 otherwise; the fast tests also on CPython 3.14.4. The core's commit for each run
@@ -48,7 +53,7 @@ each a fraction of a clock; nothing is held across a clock (phase0.md, decision
   the model's pin is X.
 
 The model takes about 0.1 ms a clock under Icarus: some 10,000 clocks a second
-on one core of this machine.
+on one core of a shared Linux machine.
 
 ## Rung 1: every input clock, synthetic streams
 
@@ -254,4 +259,24 @@ Said plainly, so that nothing above reads as wider than it is:
 - **An output port fought by the outside**; **the YM2149's read-back of unused
   bits** (MAME's report); **the DAC tables** (others' measurements, not
   re-measured); the 8912 and 8913 as separate dies.
-- The core has not been run inside a board.
+- The core has not been run inside a board. (No longer so, 2026-12-22: famicom-python's
+  mapper 69 has used it since pinning `a3bb485`, and vectrex-python and gamate-python pin
+  `76cace3`. What those boards test is in their own documents; no result of theirs is
+  claimed here.)
+
+## What a comparison here can and cannot show (added 2026-12-22)
+
+- Every comparison on this page is of **digital codes**: the number each channel hands its
+  DAC, at an input clock or as a run of steps. None is of sound. The analogue levels
+  (`variant.dac`) are others' measurements, checked only for being copied right
+  (`tests/test_variants.py`), and nothing after the pins is modelled.
+- Rungs 1 and 3 are exact, at every clock, with no tolerance. Their judge is a Verilog model
+  of a schematic drawn from photographs of the die: "0 different" is agreement with that
+  model, not with a chip. An error in the schematic or the model that the core shares would
+  not show.
+- Rung 2 has a tolerance in time (the first and last run of a window dropped, a head start of
+  up to three runs, a channel with tone and noise together left out). It can show that
+  periods, shapes, levels, the noise sequence and the mixer agree with the YM2203's die
+  model; it cannot show the clock anything happens on, and the YM2203 is another chip.
+- Rung 3 replays writes that programs make. It is not a comparison with a recording of
+  those programs on a console.

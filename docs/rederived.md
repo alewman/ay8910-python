@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: MIT -->
 # Re-derived: four behaviours, from the pins and the documents
 
 Written 2026-11-14 for wave 2, item 3 of the family provenance audit
@@ -185,7 +186,7 @@ and the 24 synthetic streams agree with it, and the audit's own standard keeps a
 closed-box measurement as a source, and (c) moving it changes a step by 8 clocks
 in some restarts, nothing a listener hears. It is marked in claims.md as the
 model's reading, measured closed-box, with no hardware behind it. Whether it
-should leave the default is Aubrey's call.
+should leave the default is the author's call.
 
 ---
 

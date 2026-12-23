@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: MIT -->
 # Provenance of ay8910-python
 
 Audit of 2026-11-13 (family provenance audit, wave 1). It judges the repository
@@ -89,7 +90,7 @@ not.
 | Divide by eight; tone, noise and envelope rates (fT = f/16TP, and so on); period 0 acts as 1; a period shortened under the count ends the half-cycle at the next strobe; nothing restarts a tone or the noise | GI data sheet formulas; the wiki's "Period 0", "Phase counting" and "No halt" verifications (rainwarrior, real cartridge) | manufacturer; wiki public domain | **clean** |
 | **Strobe and count as two phases of the eight (`STROBE_PHASE` 2, `COUNT_PHASE` 3 after /RESET); the held flip-flop that keeps a counter clear until the count; a period written in the clock after the strobe compared at once** | first read in the GPL model's source (wave 1). **Re-derived 2026-11-14** from closed-box probes of `ay_ref` (rederived.md, item 1: edges on phase 2 of 8; period 0 = 1 and no expiry at the first strobe after /RESET or an expiry; a period written in the clock after a strobe compared at once with the count that strobe saw; the counter counted in that same clock), the data sheet's divide-by-16 and the wiki's period-0 and phase-counting verifications | closed-box measurement; manufacturer; wiki | **clean (re-derived)**: code rewritten (`tick`, `_compare`, `_count`, `_strobe_open`, the open-strobe check in `_write_register`) from rederived.md; every probe and every stream equal at every clock |
 | Noise: 17-bit register, taps 16 and 13, a 1 fed while empty, heard inverted (chip.py docstring, `_shift_noise`, `_mix_levels`) | the wiki's "LFSR verification" (hardware); MAME's prose comment "verified on AY-3-8910 and YM2149 chips" (mirrored pair); the whole 131,071-step sequence checked closed-box | wiki public domain; BSD-3-Clause | **clean**: the line citations gave way to these sources 2026-11-14. The zero-fill and the inversion, as start-up behaviour, are seen on the pins closed-box (`noise_sequence`, `resets`; rederived.md, item 1 b) |
-| **Envelope restart in the second half of the eight keeps the counter's lowest bit (`_restart_envelope`, `_counters_counted`)** | first read in the GPL model's source (wave 1). **Re-derived 2026-11-14** closed box (rederived.md, item 2): over EP 0-5 and every clock of two step periods, a restart before the count gives `2·EP` counts to the first step; after it `2·EP - 1` when the counter was odd and `2·EP` when even, 240 of 240; period 0 written with the restart expires at the next strobe after the count, so the counter is not held | closed-box measurement of the die model only; no hardware statement | **clean (re-derived), kept as the default** and tagged MEASURED (closed box) only in claims.md. A non-default variant row was not made: no source gives the alternative (rederived.md, "Default or variant"); Aubrey may decide otherwise |
+| **Envelope restart in the second half of the eight keeps the counter's lowest bit (`_restart_envelope`, `_counters_counted`)** | first read in the GPL model's source (wave 1). **Re-derived 2026-11-14** closed box (rederived.md, item 2): over EP 0-5 and every clock of two step periods, a restart before the count gives `2·EP` counts to the first step; after it `2·EP - 1` when the counter was odd and `2·EP` when even, 240 of 240; period 0 written with the restart expires at the next strobe after the count, so the counter is not held | closed-box measurement of the die model only; no hardware statement | **clean (re-derived), kept as the default** and tagged MEASURED (closed box) only in claims.md. A non-default variant row was not made: no source gives the alternative (rederived.md, "Default or variant"); the author may decide otherwise |
 | Envelope shapes, 16 steps on every second expiry, 32 on every expiry, any shape write restarts (chip.py:367-395) | GI Fig. 1 and envelope formula; Yamaha catalog (4)-(6); the wiki's "Envelope phase reset" and "Envelope-Volume equivalence" verifications | manufacturer; wiki | **clean** |
 | **Unused register bits read back the internal bus: 0 after an address byte, else the last byte written (`read`, `read_register`; phase0.md decision 7)** | first read in the GPL model's source (wave 1). **Re-derived 2026-11-14** closed box (rederived.md, item 3): every register 0-13 written with four bytes reads them whole with no address byte between and masked to its width after one; the charge stays 20,000 clocks; a deselecting byte and a deselected write change nothing | closed-box measurement; MAME's hardware statement (BSD-3-Clause) for the address-then-read case | **clean (re-derived)**: the measured behaviour kept (it contains MAME's statement; "always 0" would contradict the model with no hardware measurement against it). Code rewritten |
 | **A port's read returns its pins in either direction (`_port_pins`)** | first read in the GPL model's source (wave 1). **Re-derived 2026-11-14** (rederived.md, item 4): GI's data sheet, "when in the 'input' mode, all pins will read normally high"; closed-box reads (inputs read the outside, not the latch; outputs read the latch on the pins); MAME's prose that an output port's read must return the outside's data (*Kid Niki*) | manufacturer; closed-box measurement; BSD-3-Clause prose (game observation) | **clean (re-derived)**: code rewritten; the fought output stays phase0.md decision 8 |
@@ -128,7 +129,7 @@ lowest-bit rule is the exception: it may leave the part's default row (a
 model-only behaviour, like pokey-python's U19 and U20), or stay as a measured
 property of the die model with its tier stated.
 
-The alternative, Aubrey's decision under charter rule 4, is to relicense the
+The alternative, the author's decision under charter rule 4, is to relicense the
 core GPL-3.0 and credit lvd and deathsoft.
 
 ## The re-derivation (wave 2, item 3, 2026-11-14)
@@ -164,7 +165,7 @@ The remote (github.com/alewman/ay8910-python) is **private**, so the history has
 not been distributed. If the repository goes public after the rewrite, the old
 commits still show an engine written with the GPL model open. Decide with the
 rewrite whether to publish that history (nothing in it is transcribed) or start
-the public history at the rewritten commit. (Settled: Aubrey reset the history to a
+the public history at the rewritten commit. (Settled: the author reset the history to a
 single commit of the re-derived tree, `e244a09`, and made the repository public; the
 2026-11-22 filter below rewrote that commit as `e9420aa`. The old history is the local
 branch `old-history`, never pushed; see the 2026-11-25 pass.)
@@ -182,7 +183,7 @@ old history, which is kept privately.
 
 ## Closed-box sources removed (2026-11-24)
 
-Aubrey's rule of 2026-11-24: an MIT repository does not download or keep the source of
+The author's rule of 2026-11-24: an MIT repository does not download or keep the source of
 anything the family's `sources.md` marks closed box only. The two judges' tools in
 emu-tools-gpl now fetch and build them: `ay-die-model` 0.1.0 (lvd2's model,
 https://github.com/lvd2/ay-3-8910_reverse_engineered @ `cf8d14db0aec5ae86ed4f4e6e67bf14c40a42d77`,
@@ -281,11 +282,11 @@ carries `SPDX-License-Identifier: MIT` within its first five lines (0 missing, c
 NOTICE.md), rewrite 0, unclear 0, as on 2026-11-14; the two judges' harnesses left the
 repository (GPL tools) and the closed-box pins left `fetch_references.py`, both clean.
 
-**Findings for Aubrey (no code changed):**
+**Findings for the author (no code changed):**
 
 1. `old-history` (local branch) holds the engine written with the GPL model's source open.
    A `git push --all` or `--mirror` from this checkout would publish it. Proposed: bundle it
-   into `/data/backup/` beside the other pre-rewrite bundles (wave F's shape) and delete the
+   into the private backup beside the other pre-rewrite bundles (wave F's shape) and delete the
    branch, or keep it and never push with `--all`.
 2. `trash/` (git-ignored, inside the checkout) holds `chip.py.20b0fe9` and
    `chip.py.moved-aside`, the flagged pre-re-derivation module the 2026-11-14 session copied
@@ -293,3 +294,26 @@ repository (GPL tools) and the closed-box pins left `fetch_references.py`, both 
 3. `reference/src/` (git-ignored) still holds the permissive checkouts (MAME's two files,
    ayumi, ym2149_audio, nes-audio-tests); no closed-box tree is in it (checked by name).
    Nothing to do.
+
+## Note of 2026-12-22 (the documentation pass)
+
+Documents only; no source, test or script changed, and no outside source was opened. Nothing
+above was shortened. What changed on this page: the SPDX line at its head, a machine path
+replaced by "the private backup", and the author's given name replaced by "the author" in
+five places (the repository's author is `alewman`). The verdicts, credits and the account of
+the reading and the re-derivation are as they were.
+
+What was observed on 2026-12-22, for whoever reads the findings of the 2026-11-25 pass:
+
+- The checkout this pass worked from has no local branch `old-history` (`git for-each-ref`
+  lists `main` and the remote's `main` only). Where it went was not recorded in this
+  repository; finding 1 is closed here only in that sense.
+- `trash/` (git-ignored) holds `chip.py.moved-aside` and no `chip.py.20b0fe9`. It was not
+  opened. Finding 2 stands for the file that is left.
+- The README's licence paragraph was reworded on this date without removing a credit: it now
+  also names Matthew Westcott, rainwarrior and the two data sheets, which NOTICE.md already
+  credited, and says outright that it was the two judges' sources that were read when the core
+  was first built ([phase0.md](phase0.md), "Licence", is the account).
+- emu-tools-gpl, which builds the two judges, is not public on this date
+  (`gh repo view alewman/emu-tools-gpl --json visibility`), so a reader outside the family
+  cannot rerun the die comparisons. The README says so.

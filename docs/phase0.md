@@ -1,6 +1,15 @@
+<!-- SPDX-License-Identifier: MIT -->
 # Phase 0: what this core is, what judges it, and how it was built
 
-Written 2026-11-11, with the build, while Aubrey was away. The decisions marked
+> **History.** This is the plan the core was built from on 2026-11-11, kept as it was written
+> (its "Licence" account was corrected on 2026-11-14 and says so). The current state is in
+> [status.md](status.md), [validation.md](validation.md), [claims.md](claims.md) and
+> [provenance.md](provenance.md); where they differ, they are right. Since it was written the
+> repository was published, famicom-python adopted the core for mapper 69, and the README's
+> "For a board" section it cites moved to [contract.md](contract.md). The decisions and open
+> questions below are still the record of what was decided and why.
+
+Written 2026-11-11, with the build, while the author was away. The decisions marked
 **(decided)** were made here so the work could proceed; each says why and can be
 reversed before anything leaves this repository. Nothing has been pushed or
 published.

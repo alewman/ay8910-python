@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: MIT -->
 # Claims: what is known, how strongly, and by what
 
 Tiers ([validation.md](validation.md)): **hardware** (a measurement of a real
