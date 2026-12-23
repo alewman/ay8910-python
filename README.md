@@ -18,9 +18,8 @@ compared, clock by clock, with a simulation of the AY-3-8910 built from photogra
 
 **Choose this repository** to learn how the chip works, to see what it does on a given clock,
 or to give a machine written in Python its sound. For a Rust program use
-[ay8910-rust](https://github.com/alewman/ay8910-rust), the same code in Rust. To play
-chiptunes, use a player: this core stops at the chip's pins, has no filter or resampler, and
-is written to be read, not to be fast.
+[ay8910-rust](https://github.com/alewman/ay8910-rust). To play chiptunes, use a player: this
+core stops at the chip's pins, has no filter or resampler, and is written to be read.
 
 ## What works, and what does not
 
