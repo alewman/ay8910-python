@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: MIT -->
 # The contract: the chip's bus, its time and its outputs
 
 This is what a host can rely on and what a port must reproduce. Everything here is
@@ -121,3 +122,48 @@ amplifier, resampling to the host's rate) belongs to the board.
 The codes at every input clock, the bytes read and the levels driven on the
 ports, over the conformance examples ([conformance.md](conformance.md)). The DAC
 tables are data a port copies; `tests/test_variants.py` checks them here.
+
+## For a board: the Sunsoft 5B
+
+> Moved here whole from the README on 2026-12-22 (the documentation pass); the text is as it
+> stood there. famicom-python's mapper 69 has used the core this way since it pinned `a3bb485`.
+
+Everything famicom-python's mapper 69 needs:
+
+```python
+from ay8910_python import PSG, SUNSOFT_5B
+
+sound = PSG(SUNSOFT_5B, record=False)  # record=False: polled, nothing queued
+
+sound.select(value)  # a CPU write to $C000-$DFFF: the register address
+sound.write(value)  # a CPU write to $E000-$FFFF: the data
+sound.tick()  # once per CPU cycle (run(n) is n of them)
+a, b, c = sound.levels()  # the three DAC codes now, 0-31
+level = sound.mix()  # the same through SUNSOFT_5B.dac, added: 0.0-3.0
+sound.reset()  # the cartridge's power-on
+```
+
+- **Time.** One input clock per CPU cycle: the 5B is clocked by the CPU's clock
+  (1,789,773 Hz NTSC) and halves it itself, so a tone of period `TP` is
+  `1,789,773 / (32·TP)` Hz. A write that lands on CPU cycle `n` is applied after
+  `n` ticks since power-on.
+- **The address byte.** High bits set in a $C000 write deselect the chip, and the
+  $E000 writes after it do nothing, as on the cartridge.
+- **No read, no ports.** The cartridge has no way to read the chip.
+- **Codes and levels.** `SUNSOFT_5B.dac` is the 5B's logarithmic DAC: 1.5 dB a
+  code, codes 0 and 1 silent; a volume `v` is code `2v + 1`.
+- **Level against the 2A03.** rainwarrior measured one 5B square at volume 12
+  **1.3 dB below** a full-volume 2A03 square at the same pitch, on an AV-modded
+  Famicom with a real *Gimmick!* (`db_5b`, NESdev forum thread 17741), and the
+  NSFe format's default for the 5B is that figure (-130 millibels). Volume 12 is
+  code 25, `SUNSOFT_5B.dac[25]` = 0.354. If the board's square at volume 15 is
+  `pulse_out(15)` = 0.149 of its mixer's full scale (the wiki's APU mixer
+  formula), the 5B's channels are scaled by
+  `0.149 · 10^(-1.3/20) / 0.354` = **0.364**.
+- **The amplifier is the board's.** The 5B's output stage is linear up to one
+  channel at volume 14 and compresses above (the wiki, "Output"; forum thread
+  17745). This core stops at the DAC.
+
+The other machines differ only in the part, the clock and the ports
+(this page, above; the link pointed here when the text was in the README): `chip.port_a_in = read_pins` and
+`chip.port_a_out = drive_pins` are the board's callables.
