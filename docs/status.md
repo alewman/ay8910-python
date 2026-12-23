@@ -34,6 +34,11 @@ The die-model judges are GPL programs built by the family's GPL tool repository
 `vvp` on the PATH or under `OSS_CAD_SUITE`. Continuous integration
 (`.github/workflows/ci.yml`) runs the quick tests and ruff on PyPy 3.11.
 
+**After `f0b7d8a`, 2026-12-22:** the conformance kit's `manifest_from_dict` refuses a negative
+`clocks` (the child of `770cd48`); nothing in the chip changed. Run on that change, under PyPy
+3.11: the quick tests, 208 pass (one new) and 11 deselected; lint and format clean, 27 files;
+`python scripts/mutation.py`, 61 of 61 caught.
+
 ## What has not been rerun, and why that is safe
 
 - **Rungs 1 and 3 in full** (hours under Icarus Verilog) were last run on 2026-11-14 on the
@@ -70,8 +75,8 @@ The die-model judges are GPL programs built by the family's GPL tool repository
 - Nothing is upstream of this repository: behaviour is defined here.
 - [ay8910-rust](https://github.com/alewman/ay8910-rust) transcribes `a3bb485`
   (`scripts/fetch_ay8910python.sh` there). `src/` at `f0b7d8a` differs from `a3bb485` by the
-  one comment line of `2a85124`, which ay8910-rust carries since its `fdaf892`. Nothing
-  waits to travel.
+  one comment line of `2a85124`, which ay8910-rust carries since its `fdaf892`. The refusal of
+  a negative `clocks` (2026-12-22) needs no change there: that crate already refused one.
 - famicom-python pins `a3bb485` (its `pyproject.toml`); vectrex-python and gamate-python pin
   `76cace3` (theirs). Checked 2026-12-22.
 
@@ -85,9 +90,9 @@ this pass worked from (2026-12-22).
 
 - **The decisions of [phase0.md](phase0.md), "Decisions made here, for review"**, still await
   the author's review (the family's list says so as of 2026-12-22).
-- **Two findings ay8910-rust reported** (its docs/status.md, "Looked at in the reference"),
-  not yet acted on here: `manifest_from_dict` in the conformance kit accepts a negative
-  `clocks` and coerces wrong types; and neither [contract.md](contract.md) nor
+- **What is left of two findings ay8910-rust reported** (its docs/status.md, "Looked at in the
+  reference"): `manifest_from_dict` in the conformance kit coerces wrong types (a negative
+  `clocks`, the other half of that finding, is refused since 2026-12-22); and neither [contract.md](contract.md) nor
   [conformance.md](conformance.md) says that `reset()` leaves the ports' last driven levels in
   place.
 - **A full rerun of rungs 1 and 3** at a commit of this history, so that the die-model rows

@@ -127,6 +127,12 @@ def test_a_bad_manifest_is_refused(bad: dict) -> None:
         manifest_from_dict(bad)
 
 
+def test_a_negative_clocks_is_refused_and_named() -> None:
+    with pytest.raises(ValueError, match="clocks is negative: -1"):
+        manifest_from_dict(manifest_dict(clocks=-1))
+    assert manifest_from_dict(manifest_dict(clocks=0)).clocks == 0
+
+
 def test_the_command_line(tmp_path: Path) -> None:
     path = MANIFESTS[0]
     out = io.StringIO()
