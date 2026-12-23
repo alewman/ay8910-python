@@ -218,11 +218,14 @@ def manifest_from_dict(value: object) -> Manifest:
         if not isinstance(item, list) or len(item) != 4:
             raise ValueError(f"event {index} is not [t, kind, a, b]")
         events.append(Event(*item))
+    clocks = int(value["clocks"])
+    if clocks < 0:
+        raise ValueError(f"clocks is negative: {clocks}")
     return Manifest(
         name=str(value["name"]),
         variant=str(value["variant"]),
         events=tuple(events),
-        clocks=int(value["clocks"]),
+        clocks=clocks,
     )
 
 
