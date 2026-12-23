@@ -77,7 +77,7 @@ The die-model judges are GPL programs built by the family's GPL tool repository
 
 ## Branches
 
-`main` only. `docs-2026-12-22` is this documentation pass, local until merged. The local
+`main` only; it includes this documentation pass (2026-12-22). The local
 branch `old-history` that provenance.md's 2026-11-25 pass describes is not in the checkout
 this pass worked from (2026-12-22).
 

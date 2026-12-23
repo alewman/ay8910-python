@@ -89,7 +89,7 @@ of a real chip is compared, and nothing here tests the analogue levels.
 | Test | Its answers came from | Passing shows | It cannot show |
 | --- | --- | --- | --- |
 | The quick tests: 207, the chip's rules one by one and the 19 examples | the two data sheets, and what the die simulation showed at its pins | the code does what the written rules say | that the rules are the chip's |
-| 24 made-up register streams, 25,725,326 clocks, on each of the five parts | lvd's Verilog model of deathsoft's schematic of the AY-3-8910 die (DIE), run without reading it | the codes, and on the AY-3-8910 the port pins and every read, are identical at every input clock | that the model is the chip; the Yamaha rows are the same engine with codes halved, not five results |
+| 24 made-up register streams, 25,725,326 clocks, on each of the five parts | lvd's Verilog model of deathsoft's schematic of the AY-3-8910 die (DIE), run as a closed box at its pins (its source was read once, in the first build; see Licence and credits) | the codes, and on the AY-3-8910 the port pins and every read, are identical at every input clock | that the model is the chip; the Yamaha rows are the same engine with codes halved, not five results |
 | The writes of *Gimmick!* and six of rainwarrior's 5B test programs, 132,911,140 die clocks | the same model | the same, on the writes real programs make | how the programs sound: no recording is compared |
 | The Yamaha parts' waveforms, 208 cases, 866,618 steps each | nukeykt's model of the YM2203's die, a different Yamaha chip (DIE, one chip removed) | every period, envelope shape, level, the noise sequence and the mixer give the same runs of (level, length) | when a write takes hold (it differs there); the first and last run of each case are dropped, a head start of three runs is allowed, and a channel with tone and noise together is left out |
 | 61 faults put into the code on purpose, one at a time | this repository | the quick tests catch 61 of 61 (the 19 examples alone, 58) | anything about the chip |
@@ -138,7 +138,7 @@ depend on it at `76cace3` (the same `src/` but for one comment line).
 MIT; see [LICENSE](LICENSE). The two judges, lvd and deathsoft's AY-3-8910 model (GPL-3.0) and
 nukeykt's YM2203-LLE (GPL-2.0), are fetched and built by their GPL tools in emu-tools-gpl
 (since 2026-11-24; nothing of them is fetched into this repository) and run as closed boxes:
-driven at their pins, their sources not read and nothing of them copied. The YM2149's measured
+driven at their pins, nothing of them copied, and their sources closed since 2026-11-14. The YM2149's measured
 DAC table is ayumi's (MIT, Peter Sovietov); its notice is kept beside it and in
 [NOTICE.md](NOTICE.md), with the credits for the facts read in MAME's BSD-3-Clause
 `ay8910.cpp`. The AY's measured levels are Matthew Westcott's (public domain); the 5B's rules
