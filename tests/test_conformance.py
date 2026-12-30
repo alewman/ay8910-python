@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -49,6 +50,7 @@ def test_make_examples_is_reproducible() -> None:
         [sys.executable, str(ROOT / "scripts" / "make_examples.py"), "--check"],
         capture_output=True,
         text=True,
+        env={**os.environ, "PYTHONPATH": str(ROOT / "src")},  # the package need not be installed
     )
     assert result.returncode == 0, result.stdout + result.stderr
 
