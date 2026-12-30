@@ -29,6 +29,16 @@ them (Sunsoft_5B_audio.wiki, each with its forum post).
 | /RESET: registers 0, tones high, noise register empty, the divider at the start of its eight | die-derived | `resets`, on every phase |
 | The AY-3-8912 and 8913 are the 8910's die with fewer pins | manufacturer | GI's data sheet (one sheet, three pinouts); not judged separately |
 
+## The AY-3-8914
+
+| Claim | Tier | Evidence |
+| --- | --- | --- |
+| The register order, the bits of each register, the four settings of a volume's bits 5-4 | manufacturer | GI's Microelectronics catalogue of 1978, pages 7-100 to 7-105, where the part in this pinout and order is still called "AY-3-8910"; `tests/test_ay8914.py` holds the table |
+| The six bits a volume reads back | manufacturer; hardware (reported) | the same page; MAME ay8910.cpp's read masks for the part, "Tested and confirmed on hardware" |
+| With no halved envelope in use it does what an AY-3-8910 does | **on trust** | true of this core by its tests; no 8914 has been measured, and no model of its die exists |
+| Its levels are the AY-3-8910's | **borrowed** | GI's 1978 Fig. 2 draws an ideal logarithmic curve (1, .707, .5, .303, ... .125 V); no measurement |
+| Its chip-select byte | **not modelled** | the core wants the high four address bits 0, as an AY-3-8910; the board passes the register number |
+
 ## The Yamaha parts
 
 | Claim | Tier | Evidence |

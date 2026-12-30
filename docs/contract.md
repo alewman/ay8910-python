@@ -5,10 +5,10 @@ This is what a host can rely on and what a port must reproduce. Everything here 
 checked by `tests/` or by the conformance kit ([conformance.md](conformance.md));
 how strongly each behaviour is known is [claims.md](claims.md).
 
-## One chip, five parts
+## One chip, six parts
 
 ```python
-from ay8910_python import PSG, AY8910, AY8912, AY8913, YM2149, SUNSOFT_5B
+from ay8910_python import PSG, AY8910, AY8912, AY8913, AY8914, YM2149, SUNSOFT_5B
 
 chip = PSG(YM2149)  # an Atari ST's
 chip = PSG(SUNSOFT_5B, record=False)  # Gimmick!'s, polled by its board
@@ -27,6 +27,19 @@ differences.
 | `clock_divider` at power-on | 1 | 1 | 1 | 1 | 2 |
 | `has_sel_pin` (the divider can be changed) | no | no | no | yes | no |
 | `dac` | measured | measured | measured | measured | Yamaha's ladder |
+
+`AY8914`, the Intellivision's, is `AY8910` but for three fields the others leave at their
+defaults:
+
+| Field | `AY8914` | the others |
+| --- | --- | --- |
+| `register_order` (the engine's register behind addresses 0-15) | 0, 2, 4, 11, 1, 3, 5, 12, 7, 6, 13, 8, 9, 10, 14, 15 | 0 to 15 |
+| `envelope_select_bits` (from bit 4 of a volume up) | 2: 3 the envelope, 2 half of it, 1 a quarter, 0 the fixed volume | 1: 1 the envelope, 0 the fixed volume |
+| `register_masks` | the volumes keep six bits | five, or eight on a Yamaha part |
+
+A host always uses the part's own addresses (`select`, `write_register`, `read_register`);
+`PSG.registers` is in the engine's numbers, the AY-3-8910's, and so is this page below. The
+Intellivision answers at $01F0-$01FF: its board passes the low four bits.
 
 `VARIANTS` maps each part's `name` to it.
 

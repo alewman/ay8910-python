@@ -9,7 +9,8 @@
 With ``--judge`` (the referee built, validation/build_referees.sh) an example the
 die disagrees with is not written. The AY-3-8910's are judged whole: codes, port
 pins and reads. The other parts' are judged on their codes as scripts/referee.py
-judges them (a Yamaha part's halved). Two are this core's word alone:
+judges them (a Yamaha part's halved). Five are this core's word alone:
+the AY-3-8914's three, whose register order and envelope volumes are not the die's;
 ``sel-pin-ym2149`` moves the /SEL pin, which the AY's die does not have, and
 ``port-contention-ay-3-8910`` has the outside pull an output port's pins low,
 which the die model answers with X.
@@ -262,6 +263,53 @@ def port_contention() -> Writer:
     return w
 
 
+def registers_8914() -> Writer:
+    """The AY-3-8914's sixteen addresses written and read back, then one sound through
+    each group of them: a tone, the noise and an envelope."""
+    w = Writer()
+    w.write(8, 0xC0)
+    for value in (0xFF, 0x00, 0xA5):
+        for register in range(16):
+            w.write(register, value | 0xC0 if register == 8 else value, wait=3)
+            w.read(register, wait=5)
+    for register, value in enumerate((3, 5, 7, 2, 0, 0, 0, 0, 0x2A, 1, 0x0A, 15, 0x30, 9)):
+        w.write(register, value)
+    w.wait(900)
+    w.write(4, 1)  # A's coarse period
+    w.wait(3000)
+    return w
+
+
+def envelope_volumes_8914() -> Writer:
+    """The AY-3-8914's four envelope settings on each channel, under every shape."""
+    w = Writer()
+    w.write(8, 0x3F)
+    w.write(3, 1)
+    for shape in range(16):
+        for channel in range(3):
+            w.write(11 + channel, ((shape + channel) % 4) << 4 | 0x0D)
+        w.write(10, shape)
+        w.wait(16 * 16 * 2 + 8 + shape)
+    return w
+
+
+def random_walk_8914() -> Writer:
+    """Seeded writes to every one of the AY-3-8914's sound registers."""
+    rng = random.Random(34)
+    w = Writer()
+    for _ in range(260):
+        register = rng.randrange(14)
+        if register in (4, 5, 6, 7):
+            value = rng.choice((0, 0, 0, 1))
+        elif register in (0, 1, 2, 3, 9):
+            value = rng.randrange(9)
+        else:
+            value = rng.randrange(256)
+        w.write(register, value)
+        w.wait(rng.choice((0, 1, 2, 3, 7, 8, 9, 31, 64, 130)))
+    return w
+
+
 def random_walk(seed: int, step: int = 1) -> Writer:
     """Seeded writes to every register at seeded times."""
     rng = random.Random(seed)
@@ -279,8 +327,15 @@ def random_walk(seed: int, step: int = 1) -> Writer:
     return w
 
 
-#: The examples the die model has no say on (the /SEL pin; a port's pins fought over).
-NOT_JUDGED = {"sel-pin-ym2149", "port-contention-ay-3-8910"}
+#: The examples the die model has no say on (the /SEL pin; a port's pins fought over; the
+#: AY-3-8914, which tests/test_ay8914.py holds against the AY-3-8910 instead).
+NOT_JUDGED = {
+    "sel-pin-ym2149",
+    "port-contention-ay-3-8910",
+    "registers-ay-3-8914",
+    "envelope-volumes-ay-3-8914",
+    "random-walk-ay-3-8914",
+}
 
 #: name -> (variant, writer)
 EXAMPLES = {
@@ -300,6 +355,9 @@ EXAMPLES = {
     "sel-pin-ym2149": ("YM2149", sel_pin),
     "unused-bits-ym2149": ("YM2149", unused_bits),
     "port-contention-ay-3-8910": ("AY-3-8910", port_contention),
+    "registers-ay-3-8914": ("AY-3-8914", registers_8914),
+    "envelope-volumes-ay-3-8914": ("AY-3-8914", envelope_volumes_8914),
+    "random-walk-ay-3-8914": ("AY-3-8914", random_walk_8914),
     "random-walk-ay-3-8910": ("AY-3-8910", lambda: random_walk(31)),
     "random-walk-ym2149": ("YM2149", lambda: random_walk(32)),
     "random-walk-sunsoft-5b": ("Sunsoft 5B", lambda: random_walk(33, 2)),

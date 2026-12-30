@@ -2,10 +2,11 @@
 # DAC_YM_MEASURED is ayumi's YM_dac_table (Peter Sovietov, MIT): notice beside it and in NOTICE.md.
 """The parts built around the PSG engine, and their DAC curves.
 
-What differs between General Instrument's AY-3-8910, 8912 and 8913, Yamaha's
+What differs between General Instrument's AY-3-8910, 8912, 8913 and 8914, Yamaha's
 YM2149 and the sound half of Sunsoft's 5B is data on a :class:`PSGVariant`, not
 branches through the engine: how many envelope steps, which port pins are bonded
-out, what a register reads back, whether the clock can be halved, and the DAC.
+out, in which order the registers answer, what one reads back, whether the clock
+can be halved, and the DAC.
 
 A DAC table maps the chip's digital output, the *code* a channel drives, to a
 level from 0.0 to 1.0. The AY parts have sixteen codes (the 4-bit volume; 0 turns
@@ -28,6 +29,25 @@ REGISTER_WIDTH_MASKS = (
     0xFF, 0x0F, 0xFF, 0x0F, 0xFF, 0x0F, 0x1F, 0xFF,
     0x1F, 0x1F, 0x1F, 0xFF, 0xFF, 0x0F, 0xFF, 0xFF,
 )  # fmt: skip
+
+#: The AY-3-8914's: the same, but that its volume registers have a second envelope bit
+#: (GI 1978, "16 register memory map"). MAME's read masks for the part agree (ay8910.cpp,
+#: BSD-3-Clause, "Tested and confirmed on hardware"). In the engine's register numbers.
+REGISTER_WIDTH_MASKS_8914 = (
+    *REGISTER_WIDTH_MASKS[:8],
+    0x3F,
+    0x3F,
+    0x3F,
+    *REGISTER_WIDTH_MASKS[11:],
+)
+
+#: Which of the engine's registers (the AY-3-8910's numbers) each bus address reaches.
+AY8910_ORDER = tuple(range(16))
+#: The AY-3-8914 as GI's 1978 catalogue tabulates it, pages 7-100 to 7-105 (under the
+#: name "AY-3-8910", in the pinout and register order that later became the 8914's): the
+#: fine periods of A, B, C and the envelope, their coarse periods, the enables, the noise
+#: period, the envelope's shape, the volumes, the ports.
+AY8914_ORDER = (0, 2, 4, 11, 1, 3, 5, 12, 7, 6, 13, 8, 9, 10, 14, 15)
 
 #: A part whose registers keep every bit written, used or not.
 ALL_BITS = (0xFF,) * 16
@@ -128,6 +148,16 @@ class PSGVariant:
     die model's pins, docs/rederived.md, item 3); the YM2149 keeps and returns
     all eight (the same comment: "YM2149: no anomaly").
 
+    ``register_order``: the engine's register behind each of the sixteen addresses.
+    The AY-3-8914 has the AY-3-8910's registers in an order of its own. The host always
+    speaks in the part's own addresses; ``PSG.registers`` and ``register_masks`` are in
+    the engine's numbers, the AY-3-8910's.
+
+    ``envelope_select_bits``: how many bits of a volume register, from bit 4 up, give the
+    channel to the envelope. 1: bit 4, the envelope as it is. 2 (the AY-3-8914): 3 is the
+    envelope as it is, 2 the envelope halved, 1 a quarter of it (GI 1978, the note under
+    the register map), and 0 the fixed volume.
+
     ``clock_divider``: input clocks per internal clock. 1 on the AY parts. The
     YM2149 has a pin for it (/SEL: high 1, low 2), so there it is only the pin's
     level at power-on and :attr:`PSG.clock_divider` may be changed. The 5B is a
@@ -140,6 +170,8 @@ class PSGVariant:
     envelope_steps: int = 16
     ports: str = "AB"
     register_masks: tuple[int, ...] = REGISTER_WIDTH_MASKS
+    register_order: tuple[int, ...] = AY8910_ORDER
+    envelope_select_bits: int = 1
     clock_divider: int = 1
     has_sel_pin: bool = False
     dac: tuple[float, ...] = DAC_AY_MEASURED
@@ -156,6 +188,15 @@ AY8910 = PSGVariant("AY-3-8910")
 AY8912 = PSGVariant("AY-3-8912", ports="A")
 #: The same die in 24 pins: no ports, BC2 tied high inside.
 AY8913 = PSGVariant("AY-3-8913", ports="")
+#: The Intellivision's: its own register order and envelope volumes, from GI's 1978 sheet.
+#: Everything else is the AY-3-8910 on trust: no measurement or die model of an 8914 has
+#: judged its counters, its noise or its levels (docs/claims.md).
+AY8914 = PSGVariant(
+    "AY-3-8914",
+    register_masks=REGISTER_WIDTH_MASKS_8914,
+    register_order=AY8914_ORDER,
+    envelope_select_bits=2,
+)
 #: Yamaha's SSG: a 32-step envelope, the /SEL pin, every register bit readable.
 YM2149 = PSGVariant(
     "YM2149", envelope_steps=32, register_masks=ALL_BITS, has_sel_pin=True, dac=DAC_YM_MEASURED
@@ -166,4 +207,4 @@ SUNSOFT_5B = PSGVariant(
     "Sunsoft 5B", envelope_steps=32, ports="", register_masks=ALL_BITS, clock_divider=2, dac=DAC_5B
 )
 
-VARIANTS = {v.name: v for v in (AY8910, AY8912, AY8913, YM2149, SUNSOFT_5B)}
+VARIANTS = {v.name: v for v in (AY8910, AY8912, AY8913, AY8914, YM2149, SUNSOFT_5B)}
