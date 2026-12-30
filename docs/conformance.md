@@ -112,9 +112,9 @@ against the trace beside it.
 
 ## What a port may claim
 
-- **The examples pass**: the port is this core on 19 runs chosen to break the
-  mistakes a port makes. Of 61 seeded faults in this core, the examples alone
-  catch 58 (`scripts/mutation.py --examples-only`); the three they miss are two
+- **The examples pass**: the port is this core on 22 runs chosen to break the
+  mistakes a port makes. Of 67 seeded faults in this core, the examples alone
+  catch 64 (`scripts/mutation.py --examples-only`); the three they miss are two
   errors in the DAC tables, which a trace of codes cannot see, and a latch that
   moves on a deselecting address byte, which nothing at the pins can see.
 - **Equal to this core on the referee's streams** (`scripts/streams.py`, and a

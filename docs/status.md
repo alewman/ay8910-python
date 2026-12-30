@@ -51,10 +51,18 @@ the same day learned to join a pair). Nothing in the chip changed. Run on that c
 3.13.18: the quick tests, 210 pass (two new) and 11 deselected; lint and format clean. The
 die-model rungs and `scripts/mutation.py` were not rerun.
 
+**The AY-3-8914, 2026-12-30** (CPython 3.13, PyPy 3.11): a sixth part, from GI's 1978 sheet, with two new
+fields on `PSGVariant` (`register_order`, `envelope_select_bits`). The quick tests: 235 pass, 11
+deselected. `scripts/mutation.py`: 67 of 67 caught (six new), 64 of 67 by the 22 examples alone (three
+new). The 19 older examples trace the same, byte for byte. **The die models were not run** (not built on
+this machine); instead the engine before the change (`06045ca`) and after it were run on rung 1's 24
+streams for each of the five older parts: 25,725,326 clocks each, every code, port pin and read equal. So
+rung 1's result carries over; it says nothing of the 8914, which no judge here has seen.
+
 ## What has not been rerun, and why that is safe
 
 - **Rungs 1 and 3 in full** (hours under Icarus Verilog) were last run on 2026-11-14 on the
-  re-derived engine. Since the first commit here `src/` has changed in four lines: three
+  re-derived engine. Up to `f0b7d8a` `src/` had changed since the first commit here in four lines: three
   `SPDX-License-Identifier` headers (`809986f`) and one comment naming ayumi (`2a85124`).
   `git diff e9420aa f0b7d8a -- src` shows exactly those. That `e9420aa` is the tree those
   runs judged is the reset commit's own statement; the earlier history is not here to

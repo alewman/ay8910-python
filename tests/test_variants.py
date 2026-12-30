@@ -27,8 +27,9 @@ def decibels(table: tuple[float, ...], code: int) -> float:
     return 20 * math.log10(table[code] / table[code - 1])
 
 
-def test_the_five_parts() -> None:
-    assert list(VARIANTS) == ["AY-3-8910", "AY-3-8912", "AY-3-8913", "YM2149", "Sunsoft 5B"]
+def test_the_six_parts() -> None:
+    names = ["AY-3-8910", "AY-3-8912", "AY-3-8913", "AY-3-8914", "YM2149", "Sunsoft 5B"]
+    assert list(VARIANTS) == names
     assert all(VARIANTS[variant.name] is variant for variant in VARIANTS.values())
 
 
@@ -39,9 +40,9 @@ def test_what_differs_between_the_parts() -> None:
     assert [v.ports for v in (AY8910, AY8912, AY8913, YM2149, SUNSOFT_5B)] == [
         "AB", "A", "", "AB", "",
     ]  # fmt: skip
-    assert [v.clock_divider for v in VARIANTS.values()] == [1, 1, 1, 1, 2]
-    assert [v.has_sel_pin for v in VARIANTS.values()] == [False, False, False, True, False]
-    assert [v.codes for v in VARIANTS.values()] == [16, 16, 16, 32, 32]
+    assert [v.clock_divider for v in VARIANTS.values()] == [1, 1, 1, 1, 1, 2]
+    assert [v.has_sel_pin for v in VARIANTS.values()] == [False, False, False, False, True, False]
+    assert [v.codes for v in VARIANTS.values()] == [16, 16, 16, 16, 32, 32]
     assert AY8910.register_masks[1] == 0x0F and YM2149.register_masks[1] == 0xFF
 
 

@@ -15,6 +15,7 @@ from ay8910_python import (
     AY8910,
     AY8912,
     AY8913,
+    AY8914,
     CLOCKS_PER_STEP,
     COUNT_PHASE,
     PSG,
@@ -438,12 +439,15 @@ def test_nothing_is_selected_after_reset() -> None:
 @pytest.mark.parametrize("variant", VARIANTS.values(), ids=lambda v: v.name)
 def test_what_each_register_reads_back(variant) -> None:
     widths = (0xFF, 0x0F, 0xFF, 0x0F, 0xFF, 0x0F, 0x1F, 0xFF, 0x1F, 0x1F, 0x1F, 0xFF, 0xFF, 0x0F)
+    if variant is AY8914:  # tests/test_ay8914.py has its table
+        widths = (*[0xFF] * 4, *[0x0F] * 3, 0xFF, 0xFF, 0x1F, 0x0F, *[0x3F] * 3)
     chip = PSG(variant)
     for register, width in enumerate(widths):
         chip.write_register(register, 0xFF)
         chip.select(register)
         assert chip.read() == (0xFF if variant.codes == 32 else width)
-        assert chip.registers[register] == (0xFF if variant.codes == 32 else width)
+        kept = chip.registers[variant.register_order[register]]
+        assert kept == (0xFF if variant.codes == 32 else width)
 
 
 def test_the_engine_uses_only_a_registers_own_bits() -> None:

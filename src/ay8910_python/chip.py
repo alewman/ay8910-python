@@ -55,7 +55,8 @@ CLOCKS_PER_STEP = 8
 STROBE_PHASE = 2
 COUNT_PHASE = 3
 
-#: Register numbers, by GI's names (the data sheet counts them in octal, R0-R17).
+#: The engine's register numbers, by GI's names for the AY-3-8910 (the data sheet counts
+#: them in octal, R0-R17). A part may answer at other addresses: ``register_order``.
 TONE_A_FINE, TONE_A_COARSE = 0, 1
 NOISE_PERIOD, MIXER = 6, 7
 VOLUME_A = 8
@@ -94,6 +95,8 @@ class PSG:
         self.port_a_out: Callable[[int], None] | None = None
         self.port_b_out: Callable[[int], None] | None = None
         self._envelope_top = variant.envelope_steps - 1
+        #: A volume register's envelope bits, moved down to bit 0, when all are set.
+        self._envelope_select = (1 << variant.envelope_select_bits) - 1
         #: What the chip last drove on ports A and B ($FF: an input, pulled up).
         self._driven = [0xFF, 0xFF]
         self.reset()
@@ -171,7 +174,7 @@ class PSG:
         """
         if self.selected:
             self.bus = value & 0xFF
-            self._write_register(self.address, self.bus)
+            self._write_register(self.variant.register_order[self.address], self.bus)
 
     def read(self) -> int:
         """Read the selected register (BDIR low, BC1 high): what the chip drives
@@ -201,7 +204,7 @@ class PSG:
         sequence, an address byte then the read, gives the 0 MAME's ay8910.cpp
         reports from a real AY-3-8910 ("inaccessible bits ... read back as 0").
         """
-        register &= 0x0F
+        register = self.variant.register_order[register & 0x0F]
         if register == PORT_A:
             return self._port_pins(PORT_A, self.port_a_in)
         if register == PORT_B:
@@ -403,7 +406,9 @@ class PSG:
         (tone OR tone-disabled) AND (noise OR noise-disabled); 0 otherwise.
 
         The AY's codes are the 4-bit volume itself. Yamaha's are the 5-bit
-        envelope, and a 4-bit volume ``v`` drives ``2v + 1``."""
+        envelope, and a 4-bit volume ``v`` drives ``2v + 1``. A volume whose envelope
+        bits are not all set (the AY-3-8914 has two) takes the envelope's level shifted
+        right, once for each step below the full one."""
         registers = self.registers
         mixer = registers[MIXER]
         noise = (~self.noise_register >> 16) & 1
@@ -416,8 +421,9 @@ class PSG:
                 codes.append(0)
                 continue
             volume = registers[VOLUME_A + channel]
-            if volume & 0x10:
-                codes.append(self.envelope_level)
+            select = volume >> 4 & self._envelope_select
+            if select:
+                codes.append(self.envelope_level >> (self._envelope_select - select))
             else:
                 codes.append((volume & 0x0F) * 2 + 1 if wide else volume & 0x0F)
         return (codes[0], codes[1], codes[2])

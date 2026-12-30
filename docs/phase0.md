@@ -31,7 +31,8 @@ board does not have yet), so this is a new core, not an extraction.
 | AY-3-8912, AY-3-8913 | the same die in 28 and 24 pins: port A only, no ports | yes, as data |
 | **YM2149** | 32-step envelope at twice the rate, 32 DAC levels, the /SEL pin halving the clock, every register bit read back | yes, as data |
 | **Sunsoft 5B** | a YM2149 with /SEL low for good, no ports, no read path | yes, as data |
-| AY-3-8914, 8916, 8917 | registers in another order, other read-back | later, as data |
+| AY-3-8914 | registers in another order, two envelope bits in a volume | yes, as data (2026-12-30) |
+| AY-3-8916, 8917 | the 8914's order, other read-back | later, as data |
 | AY8930, YM2203/2608/2610's SSG | an expanded mode; the SSG inside an FM chip | no: other chips |
 
 What differs between parts is data on a `PSGVariant`, as sn76489-python's

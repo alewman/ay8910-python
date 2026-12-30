@@ -2,7 +2,7 @@
 """ay8910-python: a readable, pure-Python AY-3-8910 / YM2149 / Sunsoft 5B reference core.
 
 The chip is :class:`PSG`; the parts are :data:`AY8910`, :data:`AY8912`,
-:data:`AY8913`, :data:`YM2149` and :data:`SUNSOFT_5B`. The contract -- the bus, the
+:data:`AY8913`, :data:`AY8914`, :data:`YM2149` and :data:`SUNSOFT_5B`. The contract -- the bus, the
 time unit, the outputs -- is docs/contract.md.
 """
 
@@ -11,6 +11,7 @@ from .variants import (
     AY8910,
     AY8912,
     AY8913,
+    AY8914,
     DAC_5B,
     DAC_AY_LOGARITHMIC,
     DAC_AY_MEASURED,
@@ -26,6 +27,7 @@ __all__ = [
     "AY8910",
     "AY8912",
     "AY8913",
+    "AY8914",
     "CLOCKS_PER_STEP",
     "COUNT_PHASE",
     "DAC_5B",

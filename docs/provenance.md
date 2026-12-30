@@ -316,3 +316,10 @@ What was observed on 2026-12-22, for whoever reads the findings of the 2026-11-2
 - emu-tools-gpl, which builds the two judges, is not public on this date
   (`gh repo view alewman/emu-tools-gpl --json visibility`), so a reader outside the family
   cannot rerun the die comparisons. The README says so.
+
+## The AY-3-8914 (2026-12-30)
+
+Written from General Instrument's *Microelectronics* catalogue of 1978, pages 7-100 to 7-105 (a
+manufacturer's sheet, read for facts), and checked against MAME's ay8910.cpp (BSD-3-Clause) as
+intellivision-python's docs/psg.md records it: the register map and the read masks, facts only, no code.
+No GPL source was opened.

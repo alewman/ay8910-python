@@ -275,8 +275,8 @@ MUTANTS = [
     (
         "the envelope bit is bit 5",
         "chip.py",
-        "            if volume & 0x10:",
-        "            if volume & 0x20:",
+        "select = volume >> 4 & self._envelope_select",
+        "select = volume >> 5 & self._envelope_select",
     ),
     (
         "the volume acts at the next strobe",
@@ -305,8 +305,8 @@ MUTANTS = [
     (
         "a data write leaves the bus as it was",
         "chip.py",
-        "            self.bus = value & 0xFF\n            self._write_register(self.address, self.bus)",
-        "            self._write_register(self.address, value & 0xFF)",
+        "            self.bus = value & 0xFF\n            self._write_register(self.variant.register_order[self.address], self.bus)",
+        "            self._write_register(self.variant.register_order[self.address], value & 0xFF)",
     ),
     (
         "an output port reads its latch alone",
@@ -361,6 +361,42 @@ MUTANTS = [
         "variants.py",
         '    "YM2149", envelope_steps=32,',
         '    "YM2149", envelope_steps=16,',
+    ),
+    (
+        "the AY-3-8914 in the AY-3-8910's register order",
+        "variants.py",
+        "    register_order=AY8914_ORDER,\n",
+        "",
+    ),
+    (
+        "the AY-3-8914's enables and noise period change places",
+        "variants.py",
+        "5, 12, 7, 6, 13,",
+        "5, 12, 6, 7, 13,",
+    ),
+    (
+        "the AY-3-8914 reads back in another order than it is written",
+        "chip.py",
+        "register = self.variant.register_order[register & 0x0F]",
+        "register &= 0x0F",
+    ),
+    (
+        "the AY-3-8914 has one envelope bit",
+        "variants.py",
+        "    envelope_select_bits=2,\n",
+        "",
+    ),
+    (
+        "the envelope volumes the wrong way round",
+        "chip.py",
+        "self.envelope_level >> (self._envelope_select - select)",
+        "self.envelope_level >> (select - 1)",
+    ),
+    (
+        "the AY-3-8914's volumes keep five bits",
+        "variants.py",
+        "0x3F,\n    0x3F,\n    0x3F,",
+        "0x1F,\n    0x1F,\n    0x1F,",
     ),
     (
         "the 5B runs at the full clock",
