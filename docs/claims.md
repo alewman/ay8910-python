@@ -26,7 +26,7 @@ them (Sunsoft_5B_audio.wiki, each with its forum post).
 | An address byte with DA7-DA4 not 0 deselects the chip until the next good one | die-derived; manufacturer | `address_latch`; both data sheets |
 | A port's read returns its pins; an input port is the outside's, pulled up | die-derived (closed box); manufacturer | `ports`; rederived.md, item 4; GI's data sheet ("when in the 'input' mode, all pins will read normally high"); MAME's prose (an output port's read must return the outside's data for *Kid Niki*) |
 | An output port's pins are its latch ANDed with the outside | **decided here** | no judge: the die model answers X (phase0.md, decision 8) |
-| /RESET: registers 0, tones high, noise register empty, the divider at the start of its eight | die-derived | `resets`, on every phase |
+| /RESET: registers 0, tones high, noise register empty, the divider at the start of its eight | die-derived; the registers also manufacturer | `resets`, on every phase (its streams leave no port an output when /RESET comes); GI's data sheet, p. 2 ("will reset all registers to "0""), Yamaha's, p. 3; 0 in R7's bits 6 and 7 is an input, so both ports become inputs: Yamaha's, p. 6 ("Input is selected when "0" is written") |
 | The AY-3-8912 and 8913 are the 8910's die with fewer pins | manufacturer | GI's data sheet (one sheet, three pinouts); not judged separately |
 
 ## The AY-3-8914

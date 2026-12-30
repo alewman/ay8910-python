@@ -113,8 +113,8 @@ this pass worked from (2026-12-22).
 - **What is left of two findings ay8910-rust reported** (its docs/status.md, "Looked at in the
   reference"): `manifest_from_dict` in the conformance kit coerces wrong types (a negative
   `clocks`, the other half of that finding, is refused since 2026-12-22); and neither [contract.md](contract.md) nor
-  [conformance.md](conformance.md) says that `reset()` leaves the ports' last driven levels in
-  place.
+  [conformance.md](conformance.md) says that `reset()` compares with the ports' last driven levels: a
+  port that was driving something else is told $FF, one that was not is not called.
 - **A full rerun of rungs 1 and 3** at a commit of this history, so that the die-model rows
   name a commit a reader can check out.
 - **The open questions** of claims.md and phase0.md: which machine the YM2149 is, the /SEL

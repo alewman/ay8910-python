@@ -73,7 +73,7 @@ L 27 0 0 4
 
 ## The examples
 
-`examples/conformance/` holds 19 manifests with their traces, made by
+`examples/conformance/` holds 22 manifests with their traces, made by
 `scripts/make_examples.py`:
 
 | Example | What it holds a port to |
