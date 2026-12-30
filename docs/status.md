@@ -39,6 +39,13 @@ The die-model judges are GPL programs built by the family's GPL tool repository
 3.11: the quick tests, 208 pass (one new) and 11 deselected; lint and format clean, 27 files;
 `python scripts/mutation.py`, 61 of 61 caught.
 
+**2026-12-30:** a manifest that cannot be read ends with exit status 2 and a message, also from
+`check`: half of a surrogate pair in the name, and `clocks` too large for a number, ended in a
+traceback and status 1, which says that two traces differ (found by ay8910-rust's reader, which
+the same day learned to join a pair). Nothing in the chip changed. Run on that change, CPython
+3.13.18: the quick tests, 210 pass (two new) and 11 deselected; lint and format clean. The
+die-model rungs and `scripts/mutation.py` were not rerun.
+
 ## What has not been rerun, and why that is safe
 
 - **Rungs 1 and 3 in full** (hours under Icarus Verilog) were last run on 2026-11-14 on the
