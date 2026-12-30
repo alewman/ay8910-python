@@ -32,6 +32,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import unicodedata
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from itertools import pairwise
@@ -46,7 +47,7 @@ MANIFEST_SCHEMA_VERSION = 1
 
 #: What reading a manifest raises when the file is at fault: exit status 2, not a traceback,
 #: whose status 1 would say that two traces differ.
-BAD_INPUT = (OSError, OverflowError, ValueError, KeyError, TypeError)
+BAD_INPUT = (OSError, RecursionError, ValueError)
 
 #: Event kinds: which of ``a`` and ``b`` each uses (docs/conformance.md).
 KINDS = {
@@ -72,8 +73,10 @@ class Event:
     b: int = 0
 
     def __post_init__(self) -> None:
-        if self.kind not in KINDS:
+        if type(self.kind) is not str or self.kind not in KINDS:
             raise ValueError(f"unknown event kind {self.kind!r} ({', '.join(KINDS)})")
+        if not type(self.t) is type(self.a) is type(self.b) is int:  # a bool is not a number
+            raise ValueError(f"event numbers must be integers: {self}")
         if self.t < 0 or not 0 <= self.a <= 0xFF or not 0 <= self.b <= 0xFF:
             raise ValueError(f"event out of range: {self}")
 
@@ -88,6 +91,15 @@ class Manifest:
     clocks: int
 
     def __post_init__(self) -> None:
+        if type(self.name) is not str or type(self.variant) is not str:
+            raise ValueError(f"name and variant must be strings: {self.name!r}, {self.variant!r}")
+        if type(self.clocks) is not int:
+            raise ValueError(f"clocks must be an integer: {self.clocks!r}")
+        if self.clocks < 0:
+            raise ValueError(f"clocks is negative: {self.clocks}")
+        if any(unicodedata.category(char) in ("Cc", "Zl", "Zp") for char in self.name):
+            # the trace's second line is the name: one that ends the line would write the next
+            raise ValueError(f"name has a control character or a line's end: {self.name!r}")
         if any("\ud800" <= char <= "\udfff" for char in self.name):
             raise ValueError(f"name has half of a surrogate pair: {self.name!r}")
         if self.variant not in VARIANTS:
@@ -207,7 +219,8 @@ def diff_traces(reference: Iterable[str], external: Iterable[str]) -> TraceDiffe
         ref = None if ref is None else ref.rstrip("\n")
         ext = None if ext is None else ext.rstrip("\n")
         if ref != ext:
-            return TraceDifference(line, ref or "(end of trace)", ext or "(end of trace)")
+            end = "(end of trace)"
+            return TraceDifference(line, end if ref is None else ref, end if ext is None else ext)
 
 
 def manifest_from_dict(value: object) -> Manifest:
@@ -217,21 +230,24 @@ def manifest_from_dict(value: object) -> Manifest:
     unknown = set(value) - {"version", "name", "variant", "events", "clocks"}
     if unknown:
         raise ValueError(f"unknown manifest keys: {sorted(unknown)}")
-    if value.get("version") != MANIFEST_SCHEMA_VERSION:
-        raise ValueError(f"unsupported manifest version {value.get('version')!r}")
+    version = value.get("version")
+    if type(version) is not int or version != MANIFEST_SCHEMA_VERSION:
+        raise ValueError(f"unsupported manifest version {version!r}")
+    missing = {"name", "variant", "clocks"} - set(value)
+    if missing:
+        raise ValueError(f"missing manifest keys: {sorted(missing)}")
+    if not isinstance(value.get("events", []), list):
+        raise ValueError("events is not a list")
     events = []
     for index, item in enumerate(value.get("events", [])):
         if not isinstance(item, list) or len(item) != 4:
             raise ValueError(f"event {index} is not [t, kind, a, b]")
         events.append(Event(*item))
-    clocks = int(value["clocks"])
-    if clocks < 0:
-        raise ValueError(f"clocks is negative: {clocks}")
     return Manifest(
-        name=str(value["name"]),
-        variant=str(value["variant"]),
+        name=value["name"],
+        variant=value["variant"],
         events=tuple(events),
-        clocks=clocks,
+        clocks=value["clocks"],
     )
 
 
@@ -239,10 +255,18 @@ def load_manifest(path: str | Path) -> Manifest:
     return manifest_from_dict(json.loads(Path(path).read_text(encoding="utf-8")))
 
 
+def manifests(directory: Path) -> list[Path]:
+    """The manifests in ``directory``; a directory with none is bad input, not a pass."""
+    found = sorted(directory.glob("*.json"))
+    if not found:
+        raise ValueError(f"no manifest (*.json) in {directory}")
+    return found
+
+
 def check(directory: Path) -> list[str]:
     """Every manifest in ``directory`` whose trace differs from the one beside it."""
     failures = []
-    for path in sorted(directory.glob("*.json")):
+    for path in manifests(directory):
         reference = path.with_suffix(".trace").read_text(encoding="utf-8").splitlines()
         if diff_traces(reference, trace_manifest(load_manifest(path))) is not None:
             failures.append(path.stem)
@@ -270,12 +294,13 @@ def main(argv: list[str] | None = None, *, stdout: TextIO | None = None) -> int:
     if args.command == "check":
         try:
             failures = check(args.directory)
+            checked = len(manifests(args.directory))
         except BAD_INPUT as exc:
             print(f"error: {exc}", file=out)
             return 2
         for name in failures:
             print(f"differs: {name}", file=out)
-        print(f"{len(failures)} differ", file=out)
+        print(f"{checked} checked, {len(failures)} differ", file=out)
         return 1 if failures else 0
     try:
         manifest = load_manifest(args.manifest)
@@ -285,17 +310,22 @@ def main(argv: list[str] | None = None, *, stdout: TextIO | None = None) -> int:
     if args.command == "trace":
         text = "".join(line + "\n" for line in trace_manifest(manifest))
         if args.out:
-            Path(args.out).write_text(text, encoding="utf-8")
+            try:
+                Path(args.out).write_text(text, encoding="utf-8")
+            except OSError as exc:
+                print(f"error: {exc}", file=out)
+                return 2
         else:
             out.write(text)
         return 0
     try:
-        handle = sys.stdin if args.trace == "-" else open(args.trace, encoding="utf-8")  # noqa: SIM115
-    except OSError as exc:
+        # stdin by its number: sys.stdin may let a byte that is not UTF-8 through
+        source = sys.stdin.fileno() if args.trace == "-" else args.trace
+        with open(source, encoding="utf-8") as handle:
+            difference = diff_traces(trace_manifest(manifest), handle)
+    except (OSError, UnicodeDecodeError) as exc:
         print(f"error: {exc}", file=out)
         return 2
-    with handle:
-        difference = diff_traces(trace_manifest(manifest), handle)
     if difference is None:
         print(f"{manifest.name}: traces are identical", file=out)
         return 0

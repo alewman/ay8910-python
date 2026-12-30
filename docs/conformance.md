@@ -31,7 +31,9 @@ A JSON object, version 1:
 
 An event is `[t, kind, a, b]`, applied when `t` input clocks have run (before
 clock `t`, counting from 0). Events are in clock order; those with the same `t`
-apply in the order given.
+apply in the order given. `name` and `variant` are strings, the numbers integers
+(`true` and `9.0` are neither), and a name holds no control character and no line's
+end: it stands in the trace's second line.
 
 | Kind | `a` | `b` | What |
 | --- | --- | --- | --- |
@@ -113,7 +115,9 @@ ay8910-conformance check examples/conformance
 ```
 
 `diff` prints the first line that differs and exits 1; `check` runs every example
-against the trace beside it.
+against the trace beside it and prints how many it checked. Both exit 0 when all
+is equal, 1 on a difference and 2, with a message, when there is nothing to judge: no
+such file, a directory without a manifest, a manifest or a trace that cannot be read.
 
 ## What a port may claim
 

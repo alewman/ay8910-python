@@ -150,7 +150,7 @@ def test_check_and_diff_say_what_differs(tmp_path: Path) -> None:
     assert diff("short") == (1, cut)
     rest = "s: traces differ at line 7\n  reference: (end of trace)\n  external:  more\n"
     assert diff("long") == (1, rest)
-    assert run("check", tmp_path) == (1, "differs: long\ndiffers: short\n2 differ\n")
+    assert run("check", tmp_path) == (1, "differs: long\ndiffers: short\n3 checked, 2 differ\n")
     assert run("diff", tmp_path / "same.json", tmp_path / "none")[0] == 2
     with pytest.raises(SystemExit) as stopped:
         main([])
