@@ -206,6 +206,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--restarts", action="store_true", help="print the restart table")
     parser.add_argument("--first", action="store_true", help="stop at the first difference")
     args = parser.parse_args(argv)
+    if not REFEREE.exists():
+        print(
+            "the YM2203 model is not built: it is a GPL tool kept outside this repository. Set "
+            "EMU_TOOLS_GPL to a checkout of emu-tools-gpl and run validation/build_referees.sh",
+            file=sys.stderr,
+        )
+        return 3  # a missing input, as validation/build_referees.sh
     ranks = die_levels()
     if args.restarts:
         restarts(YM2149, ranks)

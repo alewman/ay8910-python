@@ -39,6 +39,11 @@ The die-model judges are GPL programs built by the family's GPL tool repository
 3.11: the quick tests, 208 pass (one new) and 11 deselected; lint and format clean, 27 files;
 `python scripts/mutation.py`, 61 of 61 caught.
 
+**The fault runner, 2026-12-30** (CPython 3.13.18): `scripts/mutation.py` now runs the gate on
+the unmodified code first, and calls a mutant that does not import BREAKS and one that runs into
+the time limit NOT JUDGED; both used to count as caught. The counts did not change: 61 of 61, and 58 of 61
+with `--examples-only`. The quick tests: 218 pass (ten new, of the scripts), 11 deselected.
+
 ## What has not been rerun, and why that is safe
 
 - **Rungs 1 and 3 in full** (hours under Icarus Verilog) were last run on 2026-11-14 on the

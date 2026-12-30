@@ -210,6 +210,20 @@ def load(path: Path, half_clock: bool) -> tuple[list[Event], int, list[Event] | 
     return stream, (stream[-1][0] if stream else 0) + 20_000, board
 
 
+def missing() -> str | None:
+    """What the die comparison lacks here, or None."""
+    if not REFEREE.exists():
+        return (
+            "the die model is not built: it is a GPL tool kept outside this repository. Set "
+            "EMU_TOOLS_GPL to a checkout of emu-tools-gpl and run validation/build_referees.sh"
+        )
+    try:
+        vvp()
+    except FileNotFoundError as error:
+        return str(error)
+    return None
+
+
 def main(argv: list[str] | None = None) -> int:
     from streams import STREAMS
 
@@ -221,6 +235,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--half-clock", action="store_true", help="halve a board stream's clocks")
     parser.add_argument("--clocks", type=int, help="stop after this many clocks")
     args = parser.parse_args(argv)
+    if lack := missing():
+        print(lack, file=sys.stderr)
+        return 3  # a missing input, as validation/build_referees.sh
     variants = [VARIANTS[n] for n in args.variant] if args.variant else [AY8910]
     if args.stream:
         streams = {path.stem: load(path, args.half_clock) for path in args.stream}

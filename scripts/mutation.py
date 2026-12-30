@@ -10,8 +10,10 @@ have, broken the way a port might break it -- and the gate is the fast tests
 (``pytest -m "not referee"``: the rules of tests/test_chip.py and the conformance
 examples, whose traces were put to the die model when they were made), stopping at
 the first failure. With ``--examples-only`` the gate is the conformance examples
-alone, which is what a port in another language has. A mutant the gate misses is
-listed, and needs a test.
+alone, which is what a port in another language has. The gate must first pass on the
+unmodified code. A mutant the gate misses has SURVIVED, and needs a test. BREAKS (the
+mutant does not import, or no test ran) and NOT JUDGED (stopped at the time limit) are
+not catches either.
 """
 
 from __future__ import annotations
@@ -401,42 +403,52 @@ MUTANTS = [
 EXAMPLES_ONLY = "--examples-only" in sys.argv[1:]
 
 
-def gate(tree: Path) -> bool:
-    """True when the gate passes (the mutant survives)."""
+LIMIT = 300  # seconds for one gate, which takes a few
+
+
+def gate(tree: Path) -> tuple[str, str]:
+    """(verdict, detail): SURVIVED when the gate passes, caught when a check fails,
+    otherwise BREAKS or NOT JUDGED with what happened."""
     env = dict(os.environ, PYTHONPATH=f"{tree / 'src'}{os.pathsep}{tree / 'scripts'}")
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     if EXAMPLES_ONLY:
         examples = str(tree / "examples" / "conformance")
         command = [sys.executable, "-m", "ay8910_python.conformance", "check", examples]
+        failure = "\ndiffers: "
     else:
-        marker = "not referee"
-        command = [
-            sys.executable,
-            "-m",
-            "pytest",
-            "-q",
-            "-x",
-            "-m",
-            marker,
-            "-p",
-            "no:cacheprovider",
-        ]
-    result = subprocess.run(command, cwd=tree, env=env, capture_output=True, text=True)
-    return result.returncode == 0
+        command = [sys.executable, "-m", "pytest", "-q", "-x", "-m", "not referee"]
+        command += ["-p", "no:cacheprovider"]
+        failure = "\nFAILED "
+    try:
+        result = subprocess.run(
+            command, cwd=tree, env=env, capture_output=True, text=True, timeout=LIMIT
+        )
+    except subprocess.TimeoutExpired:
+        return "NOT JUDGED", f"no result in {LIMIT} s"
+    output = "\n" + result.stdout + result.stderr
+    if result.returncode == 0:
+        return "SURVIVED", ""
+    # Python exits 1 for a missing module too, so a failed check must be named in the output.
+    if result.returncode == 1 and failure in output:
+        return "caught", ""
+    return "BREAKS", f"exit {result.returncode}: " + "\n".join(output.splitlines()[-15:])
 
 
-def run_mutant(mutant: tuple[str, str, str, str]) -> tuple[str, bool]:
-    name, file, old, new = mutant
+def run_mutant(mutant: tuple[str, str, str, str] | None) -> tuple[str, str, str]:
+    """(name, verdict, detail) of a mutant; None is the unmodified code."""
     with tempfile.TemporaryDirectory() as tmp:
         tree = Path(tmp)
         for part in ("src", "tests", "scripts", "examples"):
             shutil.copytree(ROOT / part, tree / part, ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copy(ROOT / "pyproject.toml", tree / "pyproject.toml")
         shutil.copy(ROOT / "README.md", tree / "README.md")
+        if mutant is None:
+            return "unmodified code", *gate(tree)
+        name, file, old, new = mutant
         target = tree / "src" / "ay8910_python" / file
         text = target.read_text()
         target.write_text(text.replace(old, new))
-        return name, gate(tree)
+        return name, *gate(tree)
 
 
 def main() -> int:
@@ -448,13 +460,17 @@ def main() -> int:
         if (PACKAGE / file).read_text().count(old) != 1:
             print(f"mutant {name!r}: its text is not in {file} exactly once")
             return 2
+    _, verdict, detail = run_mutant(None)
+    if verdict != "SURVIVED":
+        print(f"the gate fails without a mutant: fix that first ({verdict} {detail})")
+        return 2
     with multiprocessing.Pool(args.jobs) as pool:
         results = pool.map(run_mutant, MUTANTS)
-    survivors = [name for name, survived in results if survived]
-    for name, survived in results:
-        print(f"{'SURVIVED' if survived else 'caught  '}  {name}")
-    print(f"{len(results) - len(survivors)} of {len(results)} caught")
-    return 1 if survivors else 0
+    for name, verdict, detail in results:
+        print(f"{verdict:8}  {name}{': ' + detail if detail else ''}")
+    caught = sum(verdict == "caught" for _, verdict, _ in results)
+    print(f"{caught} of {len(results)} caught")
+    return 0 if caught == len(results) else 1
 
 
 if __name__ == "__main__":
