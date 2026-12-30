@@ -44,6 +44,10 @@ from .variants import VARIANTS
 TRACE_HEADER = "# ay8910-trace 1"
 MANIFEST_SCHEMA_VERSION = 1
 
+#: What reading a manifest raises when the file is at fault: exit status 2, not a traceback,
+#: whose status 1 would say that two traces differ.
+BAD_INPUT = (OSError, OverflowError, ValueError, KeyError, TypeError)
+
 #: Event kinds: which of ``a`` and ``b`` each uses (docs/conformance.md).
 KINDS = {
     "write": "register, value: an address byte and a data byte",
@@ -84,6 +88,8 @@ class Manifest:
     clocks: int
 
     def __post_init__(self) -> None:
+        if any("\ud800" <= char <= "\udfff" for char in self.name):
+            raise ValueError(f"name has half of a surrogate pair: {self.name!r}")
         if self.variant not in VARIANTS:
             raise ValueError(f"unknown variant {self.variant!r} ({', '.join(VARIANTS)})")
         if any(b.t < a.t for a, b in pairwise(self.events)):
@@ -262,14 +268,18 @@ def main(argv: list[str] | None = None, *, stdout: TextIO | None = None) -> int:
     check_cmd.add_argument("directory", type=Path)
     args = parser.parse_args(argv)
     if args.command == "check":
-        failures = check(args.directory)
+        try:
+            failures = check(args.directory)
+        except BAD_INPUT as exc:
+            print(f"error: {exc}", file=out)
+            return 2
         for name in failures:
             print(f"differs: {name}", file=out)
         print(f"{len(failures)} differ", file=out)
         return 1 if failures else 0
     try:
         manifest = load_manifest(args.manifest)
-    except (OSError, ValueError, KeyError, TypeError) as exc:
+    except BAD_INPUT as exc:
         print(f"error: {exc}", file=out)
         return 2
     if args.command == "trace":

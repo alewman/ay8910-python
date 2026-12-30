@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import io
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -131,6 +132,28 @@ def test_a_negative_clocks_is_refused_and_named() -> None:
     with pytest.raises(ValueError, match="clocks is negative: -1"):
         manifest_from_dict(manifest_dict(clocks=-1))
     assert manifest_from_dict(manifest_dict(clocks=0)).clocks == 0
+
+
+def test_a_name_is_text_that_can_be_written(tmp_path: Path) -> None:
+    """A name above U+FFFF is a pair of \\u escapes in JSON; half a pair is no character."""
+    manifest = Manifest("\U0001f600 \u00e9", "AY-3-8910", (), 0)
+    assert "\\ud83d\\ude00" in manifest.to_json()
+    assert manifest_from_dict(json.loads(manifest.to_json())) == manifest
+    for half in ("\\ud83d", "\\ude00", "\\ude00\\ud83d", "\\ud83dx"):
+        path = tmp_path / "half.json"
+        path.with_suffix(".trace").touch()
+        path.write_text(manifest.to_json().replace("\\ud83d\\ude00", half), encoding="utf-8")
+        out = io.StringIO()
+        assert main(["trace", str(path)], stdout=out) == 2
+        assert "surrogate" in out.getvalue()
+        assert main(["check", str(tmp_path)], stdout=io.StringIO()) == 2
+
+
+def test_clocks_too_large_for_a_number_are_bad_input(tmp_path: Path) -> None:
+    path = tmp_path / "infinite.json"
+    path.write_text(json.dumps(manifest_dict()).replace(" 9", " 1e999"), encoding="utf-8")
+    assert "1e999" in path.read_text(encoding="utf-8")
+    assert main(["trace", str(path)], stdout=io.StringIO()) == 2
 
 
 def test_the_command_line(tmp_path: Path) -> None:

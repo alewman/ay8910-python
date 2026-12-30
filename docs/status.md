@@ -44,6 +44,13 @@ the unmodified code first, and calls a mutant that does not import BREAKS and on
 the time limit NOT JUDGED; both used to count as caught. The counts did not change: 61 of 61, and 58 of 61
 with `--examples-only`. The quick tests: 218 pass (ten new, of the scripts), 11 deselected.
 
+**2026-12-30:** a manifest that cannot be read ends with exit status 2 and a message, also from
+`check`: half of a surrogate pair in the name, and `clocks` too large for a number, ended in a
+traceback and status 1, which says that two traces differ (found by ay8910-rust's reader, which
+the same day learned to join a pair). Nothing in the chip changed. Run on that change, CPython
+3.13.18: the quick tests, 210 pass (two new) and 11 deselected; lint and format clean. The
+die-model rungs and `scripts/mutation.py` were not rerun.
+
 ## What has not been rerun, and why that is safe
 
 - **Rungs 1 and 3 in full** (hours under Icarus Verilog) were last run on 2026-11-14 on the
