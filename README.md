@@ -27,7 +27,7 @@ core stops at the chip's pins, has no filter or resampler, and is written to be 
 AY-3-8912 and 8913 (the same die in fewer pins), the AY-3-8914 (the Intellivision's, with
 its own register order and quieter envelope settings), the YM2149 (a 32-step envelope, and a pin
 that halves the clock) and the Sunsoft 5B. A host gets the three channels' DAC codes after
-every input clock, every register read, and the levels on the two ports. A kit of 22 recorded
+every input clock, every register read, and the levels on the two ports. A kit of 30 recorded
 examples lets a port in another language check itself against this one.
 
 **Not here.** Everything after the pins: the load the three outputs share, the DC level,
@@ -91,11 +91,11 @@ of a real chip is compared, and nothing here tests the analogue levels.
 
 | Test | Its answers came from | Passing shows | It cannot show |
 | --- | --- | --- | --- |
-| The quick tests: 272, the chip's rules one by one and the 22 examples | the two data sheets, and what the die simulation showed at its pins | the code does what the written rules say | that the rules are the chip's |
+| The quick tests: 280, the chip's rules one by one and the 30 examples | the two data sheets, and what the die simulation showed at its pins | the code does what the written rules say | that the rules are the chip's |
 | 24 made-up register streams, 25,725,326 clocks, on each part but the AY-3-8914 | lvd's Verilog model of deathsoft's schematic of the AY-3-8910 die (DIE), run as a closed box at its pins (its source was read once, in the first build; see Licence and credits) | the codes, and on the AY-3-8910 the port pins and every read, are identical at every input clock | that the model is the chip; the Yamaha rows are the same engine with codes halved, not five results |
 | The writes of *Gimmick!* and six of rainwarrior's 5B test programs, 132,911,140 die clocks | the same model | the same, on the writes real programs make | how the programs sound: no recording is compared |
 | The Yamaha parts' waveforms, 208 cases, 866,618 steps each | nukeykt's model of the YM2203's die, a different Yamaha chip (DIE, one chip removed) | every period, envelope shape, level, the noise sequence and the mixer give the same runs of (level, length) | when a write takes hold (it differs there); the first and last run of each case are dropped, a head start of three runs is allowed, and a channel with tone and noise together is left out |
-| 67 faults put into the code on purpose, one at a time | this repository | the quick tests catch 67 of 67 (the 22 examples alone, 64) | anything about the chip |
+| 67 faults put into the code on purpose, one at a time | this repository | the quick tests catch 67 of 67 (the 30 examples alone, 64) | anything about the chip |
 
 Results: 0 differences in every row. The quick tests, the YM2203 comparison and the faults
 were rerun on 2026-12-22 at `f0b7d8a` (CPython 3.14.4), and the quick tests and the faults
@@ -133,7 +133,7 @@ depend on it at `76cace3` (the same `src/` but for one comment line).
 - [docs/claims.md](docs/claims.md): each behaviour, how strongly it is known, where the
   sources disagree. [docs/validation.md](docs/validation.md): every run.
   [docs/status.md](docs/status.md): counts, commits and dates.
-- [docs/conformance.md](docs/conformance.md): the 22 examples and how a port uses them.
+- [docs/conformance.md](docs/conformance.md): the 30 examples and how a port uses them.
 - [docs/provenance.md](docs/provenance.md), [docs/rederived.md](docs/rederived.md),
   [NOTICE.md](NOTICE.md): where each part came from. [docs/phase0.md](docs/phase0.md): history.
 

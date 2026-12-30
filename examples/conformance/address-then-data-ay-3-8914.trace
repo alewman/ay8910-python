@@ -1,0 +1,10 @@
+# ay8910-trace 1
+# address-then-data-ay-3-8914 AY-3-8914
+L 0 0 0 0
+P 0 255 255
+R 20 90
+R 26 60
+R 28 0
+R 36 60
+R 38 195
+# end 240 clocks 12 events

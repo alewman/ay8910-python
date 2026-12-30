@@ -59,6 +59,14 @@ this machine); instead the engine before the change (`06045ca`) and after it wer
 streams for each of the five older parts: 25,725,326 clocks each, every code, port pin and read equal. So
 rung 1's result carries over; it says nothing of the 8914, which no judge here has seen.
 
+**Eight more conformance examples, 2026-12-30** (CPython 3.13): `address-then-data-` on three parts and
+`reset-ports-` on five. In the 22 before them every data byte sent alone fell on a deselected chip, and
+no port was an output when /RESET came, so a port of this core could be wrong in both and pass. The 22
+are unchanged, byte for byte. The quick tests: 280 pass. `make_examples.py --judge --check` was run the same
+day where the die model is: it agrees with all 23 it can judge, the six new ones among them; a core
+that ignores a data byte alone, and one that keeps its ports at /RESET, it refuses. `scripts/mutation.py`: 67 of 67 caught, 64 of
+67 by the 30 examples alone, the same three missed as before.
+
 ## What has not been rerun, and why that is safe
 
 - **Rungs 1 and 3 in full** (hours under Icarus Verilog) were last run on 2026-11-14 on the

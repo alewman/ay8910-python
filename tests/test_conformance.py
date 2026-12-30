@@ -30,7 +30,7 @@ MANIFESTS = sorted(EXAMPLES.glob("*.json"))
 
 
 def test_there_are_examples() -> None:
-    assert len(MANIFESTS) == 22
+    assert len(MANIFESTS) == 30
     assert {load_manifest(path).variant for path in MANIFESTS} == set(VARIANTS)
 
 

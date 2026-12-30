@@ -9,8 +9,8 @@
 With ``--judge`` (the referee built, validation/build_referees.sh) an example the
 die disagrees with is not written. The AY-3-8910's are judged whole: codes, port
 pins and reads. The other parts' are judged on their codes as scripts/referee.py
-judges them (a Yamaha part's halved). Five are this core's word alone:
-the AY-3-8914's three, whose register order and envelope volumes are not the die's;
+judges them (a Yamaha part's halved). Seven are this core's word alone:
+the AY-3-8914's five, whose register order and envelope volumes are not the die's;
 ``sel-pin-ym2149`` moves the /SEL pin, which the AY's die does not have, and
 ``port-contention-ay-3-8910`` has the outside pull an output port's pins low,
 which the die model answers with X.
@@ -146,6 +146,25 @@ def registers() -> Writer:
     return w
 
 
+def address_then_data() -> Writer:
+    """Data bytes alone, each to the register an address byte or a read left selected, and
+    one after a byte that deselects the chip. Address 2 is a fine period on every part."""
+    w = Writer()
+    w.event(SELECT, 2, wait=2)
+    w.event(WRITE_DATA, 0, 0x5A, wait=2)
+    w.read(2, wait=2)
+    w.event(WRITE_DATA, 0, 0xA5, wait=2)  # the read's address byte chose 2 again
+    w.event(WRITE_DATA, 0, 0x3C, wait=2)  # and it stays chosen
+    w.event(READ_DATA, wait=2)
+    w.read(0, wait=2)  # nothing went to register 0
+    w.event(WRITE_DATA, 0, 0xC3, wait=2)
+    w.event(SELECT, 0x12, wait=2)  # high bits set: deselected
+    w.event(WRITE_DATA, 0, 0x77, wait=2)
+    w.read(2, wait=2)
+    w.read(0, wait=2)
+    return w
+
+
 def ports() -> Writer:
     """Both ports read as inputs with the outside driving them, then written as
     outputs, the direction bits taken one at a time."""
@@ -182,6 +201,31 @@ def reset() -> Writer:
         w.wait(400 + phase)
         w.event(RESET)
         w.wait(40)
+    return w
+
+
+def reset_ports(enable: int = 7) -> Writer:
+    """/RESET with port A, port B and both as outputs: the ports are let go, the pins read
+    as inputs, and the latches, driven again, are 0. ``enable``: the enable register's
+    address on the part."""
+    w = Writer()
+    for direction in (0x40, 0x80, 0xC0):
+        w.write(enable, direction | 0x3F, wait=2)
+        w.write(14, 0x12, wait=2)
+        w.write(15, 0xED, wait=2)
+        w.read(14, wait=2)
+        w.read(15, wait=2)
+        w.event(RESET, wait=3)
+        w.event(PINS_A, 0x5A, wait=1)
+        w.event(PINS_B, 0xC3, wait=1)
+        w.read(14, wait=2)
+        w.read(15, wait=2)
+        w.event(PINS_A, 0xFF, wait=1)
+        w.event(PINS_B, 0xFF, wait=1)
+        w.write(enable, 0xFF, wait=2)
+        w.read(14, wait=2)
+        w.read(15, wait=2)
+        w.event(RESET, wait=3)
     return w
 
 
@@ -335,6 +379,8 @@ NOT_JUDGED = {
     "registers-ay-3-8914",
     "envelope-volumes-ay-3-8914",
     "random-walk-ay-3-8914",
+    "address-then-data-ay-3-8914",
+    "reset-ports-ay-3-8914",
 }
 
 #: name -> (variant, writer)
@@ -361,6 +407,14 @@ EXAMPLES = {
     "random-walk-ay-3-8910": ("AY-3-8910", lambda: random_walk(31)),
     "random-walk-ym2149": ("YM2149", lambda: random_walk(32)),
     "random-walk-sunsoft-5b": ("Sunsoft 5B", lambda: random_walk(33, 2)),
+    "address-then-data-ay-3-8910": ("AY-3-8910", address_then_data),
+    "address-then-data-ay-3-8914": ("AY-3-8914", address_then_data),
+    "address-then-data-ym2149": ("YM2149", address_then_data),
+    "reset-ports-ay-3-8910": ("AY-3-8910", reset_ports),
+    "reset-ports-ay-3-8912": ("AY-3-8912", reset_ports),
+    "reset-ports-ay-3-8913": ("AY-3-8913", reset_ports),
+    "reset-ports-ay-3-8914": ("AY-3-8914", lambda: reset_ports(8)),
+    "reset-ports-ym2149": ("YM2149", reset_ports),
 }
 
 

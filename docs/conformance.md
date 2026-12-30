@@ -73,7 +73,7 @@ L 27 0 0 4
 
 ## The examples
 
-`examples/conformance/` holds 22 manifests with their traces, made by
+`examples/conformance/` holds 30 manifests with their traces, made by
 `scripts/make_examples.py`:
 
 | Example | What it holds a port to |
@@ -85,18 +85,23 @@ L 27 0 0 4
 | `mixer-ay-3-8910` | every mixer value over tone, noise and envelope |
 | `registers-ay-3-8910`, `-ym2149` | read-back widths, the internal bus's charge, deselecting address bytes |
 | `unused-bits-ym2149` | a Yamaha part keeps unused bits and its sound ignores them |
+| `address-then-data-ay-3-8910`, `-8914`, `-ym2149` | a data byte alone goes to the register an address byte or a read left selected, and nowhere after a deselecting one |
 | `ports-ay-3-8910`, `-8912`, `-8913` | ports as inputs and outputs, bonded out or not |
 | `port-contention-ay-3-8910` | an output port's pins pulled low from outside |
 | `reset-ay-3-8910` | /RESET on each phase of the divider |
+| `reset-ports-ay-3-8910`, `-8912`, `-8913`, `-8914`, `-ym2149` | /RESET with port A, port B and both as outputs: let go, read as inputs, their latches 0 |
 | `sunsoft-5b` | the halved clock, the volumes' codes, noise, three envelope shapes |
 | `sel-pin-ym2149` | the divider changed under a running tone and envelope |
+| `registers-ay-3-8914`, `envelope-volumes-ay-3-8914`, `random-walk-ay-3-8914` | the 8914's register order and its four envelope settings, and 260 seeded writes |
 | `random-walk-ay-3-8910`, `-ym2149`, `-sunsoft-5b` | 260 seeded writes each |
 
 Seventeen were put to the AY-3-8910's die model before they were written
 (`make_examples.py --judge`): the AY-3-8910's whole, the other parts' on their
-codes (a Yamaha part's halved, as the die can judge them). Two are this core's word
-alone: `sel-pin-ym2149` (the AY has no such pin) and `port-contention-ay-3-8910`
-(the die model answers X). In the judged runs the die's data pins are pulled low,
+codes (a Yamaha part's halved, as the die can judge them). Seven are this core's word
+alone: `sel-pin-ym2149` (the AY has no such pin), `port-contention-ay-3-8910`
+(the die model answers X) and the AY-3-8914's five (its order and its envelope settings
+are not the die's). Six more, added on 2026-12-30 (`address-then-data-` and
+`reset-ports-`, but for the 8914), were put to it that day, with the other seventeen again. In the judged runs the die's data pins are pulled low,
 so its read of a deselected chip is 0 where the trace says 255.
 
 ## Running it
@@ -112,7 +117,7 @@ against the trace beside it.
 
 ## What a port may claim
 
-- **The examples pass**: the port is this core on 22 runs chosen to break the
+- **The examples pass**: the port is this core on 30 runs chosen to break the
   mistakes a port makes. Of 67 seeded faults in this core, the examples alone
   catch 64 (`scripts/mutation.py --examples-only`); the three they miss are two
   errors in the DAC tables, which a trace of codes cannot see, and a latch that
