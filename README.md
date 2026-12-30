@@ -4,7 +4,7 @@
 > **Lineage:** **ay8910-python** → ay8910-rust · pinned by famicom-python (the Sunsoft 5B of
 > mapper 69), vectrex-python and gamate-python; ay8910-rust is pinned by famicom-rust,
 > famicom-rust-fast, vectrex-rust and gamate-rust · fixes start here and flow down by merges ·
-> [family charter](https://github.com/alewman/emulator-lineage/blob/main/docs/charter.md)
+> family charter
 
 [![CI](https://github.com/alewman/ay8910-python/actions/workflows/ci.yml/badge.svg)](https://github.com/alewman/ay8910-python/actions/workflows/ci.yml)
 
