@@ -161,11 +161,10 @@ that compared their text with the unflagged lines).
 Every commit from 55cf7b2 (the first) carries the engine with its `ay_model.v`
 line citations. No code from elsewhere was added and later removed. The
 d025c96 change to the DAC ladders re-sourced two formulas from the data sheets.
-The remote (github.com/alewman/ay8910-python) is **private**, so the history has
-not been distributed. If the repository goes public after the rewrite, the old
-commits still show an engine written with the GPL model open. Decide with the
-rewrite whether to publish that history (nothing in it is transcribed) or start
-the public history at the rewritten commit. (Settled: the author reset the history to a
+The remote (github.com/alewman/ay8910-python) is public. When this section was first
+written it was private and that history had not been distributed. The old commits
+show an engine written with the GPL model open (nothing in it is transcribed), so it
+was left open whether to publish them. (Settled: the author reset the history to a
 single commit of the re-derived tree, `e244a09`, and made the repository public; the
 2026-11-22 filter below rewrote that commit as `e9420aa`. The old history is the local
 branch `old-history`, never pushed; see the 2026-11-25 pass.)

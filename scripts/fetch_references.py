@@ -148,11 +148,17 @@ def fetch_files(verify: bool) -> int:
             continue
         path.parent.mkdir(parents=True, exist_ok=True)
         fetched = subprocess.run(
-            ["curl", "-sSfL", "--max-time", "120", "-A", USER_AGENT, entry["url"]],
+            ["curl", "-sSfL", "--max-time", "120", "-A", USER_AGENT,
+             "-w", "%{stderr}%{http_code}", entry["url"]],
             capture_output=True,
-        )
+        )  # fmt: skip
+        answer = fetched.stderr.decode().strip()
         if fetched.returncode:
-            print(f"{entry['path']}: curl failed: {fetched.stderr.decode().strip()}")
+            print(f"{entry['path']}: curl failed: {answer}")
+            bad += 1
+            continue
+        if answer != "200":  # curl -f refuses only 400 and above
+            print(f"{entry['path']}: the server answered {answer}, not 200; not saved")
             bad += 1
             continue
         data = fetched.stdout
