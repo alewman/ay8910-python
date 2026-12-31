@@ -44,7 +44,7 @@ end: it stands in the trace's second line.
 | `read_data` | 0 | 0 | a read alone |
 | `reset` | 0 | 0 | /RESET |
 | `pins_a`, `pins_b` | levels | 0 | what the outside drives onto the port's pins from now on ($FF at the start) |
-| `divider` | 1 or 2 | 0 | the /SEL pin (a YM2149 only) |
+| `divider` | 1 or 2 | 0 | the /SEL pin (a YM2149 only), from now on, over a `reset` too |
 
 ## The trace
 

@@ -160,8 +160,8 @@ class PSGVariant:
 
     ``clock_divider``: input clocks per internal clock. 1 on the AY parts. The
     YM2149 has a pin for it (/SEL: high 1, low 2), so there it is only the pin's
-    level at power-on and :attr:`PSG.clock_divider` may be changed. The 5B is a
-    YM2149 with /SEL low for good: 2.
+    level in a new :class:`PSG` and :attr:`PSG.clock_divider` may be changed. The 5B is
+    a YM2149 with /SEL low for good: 2.
 
     ``dac``: the level of each code, 0.0 to 1.0, one entry per code (16 or 32).
     """

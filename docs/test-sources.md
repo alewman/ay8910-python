@@ -44,6 +44,6 @@ only this repository's own restatement of it was read, and the page has still to
 | `test_a_write_of_every_register_from_any_state` | every part, address and phase; what the board is told of its ports |
 | `test_one_clock_from_any_state` | every part and phase; counts at, above and below their periods |
 | `test_the_address_byte_and_the_reads_from_any_state` | all 256 address bytes; every register read with a random byte on the bus |
-| `test_reset_from_any_state` | the /SEL divider is left out: /RESET does not move a pin, and what `reset()` does with it is a choice. What the board is told of its ports |
+| `test_reset_from_any_state` | the whole state, /SEL's divider kept: /RESET does not move another pin (M, Yamaha's catalogue, the pin list: OPEN). What the board is told of its ports |
 | `test_a_long_run_of_random_accesses` | from /RESET, every clock's codes, the whole state at every access |
 | `test_the_kits_trace_of_every_kind_of_event` | the conformance kit's trace of a random manifest, against the one `Paper` gives ([conformance.md](conformance.md) has the format: D) |

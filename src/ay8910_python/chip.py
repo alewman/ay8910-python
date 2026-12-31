@@ -99,6 +99,9 @@ class PSG:
         self._envelope_select = (1 << variant.envelope_select_bits) - 1
         #: What the chip last drove on ports A and B ($FF: an input, pulled up).
         self._driven = [0xFF, 0xFF]
+        #: The /SEL pin's effect: input clocks per internal clock (1 or 2). The board's
+        #: wiring, so :meth:`reset` leaves it alone.
+        self.clock_divider = variant.clock_divider
         self.reset()
 
     def reset(self) -> None:
@@ -107,6 +110,7 @@ class PSG:
 
         Register 7 at 0 enables every tone and both noise and tone on each channel
         and makes both ports inputs; the volumes at 0 keep the channels silent.
+        /SEL is a pin of its own, which the board drives: ``clock_divider`` stays.
         A real part powers on in no particular state; boards pulse /RESET.
         """
         self.registers = [0] * 16
@@ -115,8 +119,6 @@ class PSG:
         self.selected = False
         #: The chip's internal data bus, which keeps its last byte as charge.
         self.bus = 0
-        #: The /SEL pin's effect: input clocks per internal clock (1 or 2).
-        self.clock_divider = self.variant.clock_divider
         self._divider_count = 0
         self.phase = 0
 

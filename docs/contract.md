@@ -24,7 +24,7 @@ differences.
 | `codes` (DAC levels) | 16 | 16 | 16 | 32 | 32 |
 | `ports` bonded out | A, B | A | none | A, B | none |
 | `register_masks` (bits kept and read back) | the register's width | the same | the same | all eight | all eight |
-| `clock_divider` at power-on | 1 | 1 | 1 | 1 | 2 |
+| `clock_divider` of a new `PSG` | 1 | 1 | 1 | 1 | 2 |
 | `has_sel_pin` (the divider can be changed) | no | no | no | yes | no |
 | `dac` | measured | measured | measured | measured | Yamaha's ladder |
 
@@ -54,7 +54,8 @@ ST, 1,789,772.5 Hz on an MSX.
   of `run(1)` from a hot loop costs several times a `tick()`.
 - A part with `clock_divider` 2 moves on every second input clock. The host
   never divides anything itself. On a YM2149, `chip.clock_divider = 2` is the
-  /SEL pin taken low.
+  /SEL pin taken low. A /RESET does not change it: the host sets it when the board's
+  pin changes, and only then.
 - The chip divides by eight inside (`CLOCKS_PER_STEP`): a tone of period `TP` is
   high for `8·TP` internal clocks and low for as many (`f = clock / (16·TP)`);
   the noise steps every `16·NP`; an envelope ramp lasts `256·EP` on every part,
@@ -68,7 +69,8 @@ ST, 1,789,772.5 Hz on an MSX.
 `PSG()` and `reset()` are the /RESET pin: every register 0 (all tones and noise
 enabled, both ports inputs, volumes 0: silence), the tones high, the noise
 register empty, the divider at the start of its eight, the address latch
-deselected. `clock` reads 0 and the output queue is empty.
+deselected. `clock` reads 0 and the output queue is empty. `PSG()` also takes the part's
+own `clock_divider`; `reset()` leaves it as the host set it, since /SEL is another pin.
 
 ## The bus
 

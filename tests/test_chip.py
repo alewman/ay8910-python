@@ -414,6 +414,15 @@ def test_the_ym2149s_sel_pin_halves_its_clock() -> None:
     assert {length for _, length in runs(channel_a(chip, 640))[1:-1]} == {32}
 
 
+def test_a_reset_leaves_the_sel_pin_where_the_board_has_it() -> None:
+    chip = PSG(YM2149)
+    for level in (2, 1):
+        chip.clock_divider = level
+        chip.reset()
+        assert chip.clock_divider == level
+    assert PSG(YM2149).clock_divider == 1
+
+
 # -- the bus ---------------------------------------------------------------------------
 
 

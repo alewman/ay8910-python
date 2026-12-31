@@ -330,10 +330,9 @@ def test_reset_from_any_state(part: str) -> None:
         scatter(chip, before, rng)
         told.clear()
         chip.reset()
-        found, want = state(chip), written(Paper(part))
-        # /SEL is a pin, which /RESET does not move; reset() puts the divider back (a choice).
-        del found["clock_divider"], want["clock_divider"]
-        assert found == want
+        after = Paper(part)
+        after.divide = before.divide  # /SEL is a pin of its own, which /RESET does not move
+        assert state(chip) == written(after)
         # Both ports are inputs again, and the board is told of one that was not at $FF.
         assert told == [(p, 0xFF) for p in before.bonded if before.drives(p) != 0xFF]
 
@@ -384,8 +383,6 @@ def test_the_kits_trace_of_every_kind_of_event(part: str) -> None:
         if a is None:
             a = rng.randrange(16) if kind in ("write", "read") else rng.randrange(256)
         events.append(Event(now, kind, a, rng.choice((rng.randrange(256), rng.randrange(4)))))
-        if kind == "reset" and has_sel:  # the pin set again: what reset() does to it is a choice
-            events.append(Event(now, "divider", rng.choice((1, 2))))
     paper = Paper(part)
     outside, ports = [255, 255], [255, 255]
     lines = ["# ay8910-trace 1", f"# kit {part}", "L 0 {} {} {}".format(*paper.levels())]
@@ -410,7 +407,8 @@ def test_the_kits_trace_of_every_kind_of_event(part: str) -> None:
         elif event.kind in ("read", "read_data"):
             lines.append(f"R {ran} {paper.read()}")
         elif event.kind == "reset":
-            paper = Paper(part)
+            divide, paper = paper.divide, Paper(part)
+            paper.divide = divide
         elif event.kind == "divider":
             paper.divide = event.a
         elif event.kind.startswith("pins"):
