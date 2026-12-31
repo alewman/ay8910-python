@@ -9,11 +9,11 @@
 With ``--judge`` (the referee built, validation/build_referees.sh) an example the
 die disagrees with is not written. The AY-3-8910's are judged whole: codes, port
 pins and reads. The other parts' are judged on their codes as scripts/referee.py
-judges them (a Yamaha part's halved). Seven are this core's word alone:
+judges them (a Yamaha part's halved). Eight are this core's word alone:
 the AY-3-8914's five, whose register order and envelope volumes are not the die's;
-``sel-pin-ym2149`` moves the /SEL pin, which the AY's die does not have, and
-``port-contention-ay-3-8910`` has the outside pull an output port's pins low,
-which the die model answers with X.
+``sel-pin-ym2149`` and ``reset-after-divider-ym2149`` move the /SEL pin, which the
+AY's die does not have, and ``port-contention-ay-3-8910`` has the outside pull an
+output port's pins low, which the die model answers with X.
 """
 
 from __future__ import annotations
@@ -270,6 +270,25 @@ def sel_pin() -> Writer:
     return w
 
 
+def reset_after_divider() -> Writer:
+    """The YM2149's /SEL pin taken low, a tone and an envelope through the halved
+    clock, then /RESET and the same sound again: the divider is a pin, so it stays
+    where the pin left it over a reset."""
+    w = Writer()
+    w.event(DIVIDER, 2)
+    for _ in range(2):
+        w.write(7, 0x3E)
+        w.write(8, 15)
+        w.write(9, 0x10)
+        w.tone(0, 3)
+        w.envelope(1, 0x0E)
+        w.wait(8 * 3 * 9 + 5)
+        w.event(RESET, wait=7)
+        w.wait(40)
+    w.wait(300)
+    return w
+
+
 def unused_bits() -> Writer:
     """A Yamaha part keeps every bit written, but its sound uses only the bits a
     register has a use for: the high bits of the coarse periods, the noise
@@ -375,6 +394,7 @@ def random_walk(seed: int, step: int = 1) -> Writer:
 #: AY-3-8914, which tests/test_ay8914.py holds against the AY-3-8910 instead).
 NOT_JUDGED = {
     "sel-pin-ym2149",
+    "reset-after-divider-ym2149",
     "port-contention-ay-3-8910",
     "registers-ay-3-8914",
     "envelope-volumes-ay-3-8914",
@@ -399,6 +419,7 @@ EXAMPLES = {
     "reset-ay-3-8910": ("AY-3-8910", reset),
     "sunsoft-5b": ("Sunsoft 5B", sunsoft_5b),
     "sel-pin-ym2149": ("YM2149", sel_pin),
+    "reset-after-divider-ym2149": ("YM2149", reset_after_divider),
     "unused-bits-ym2149": ("YM2149", unused_bits),
     "port-contention-ay-3-8910": ("AY-3-8910", port_contention),
     "registers-ay-3-8914": ("AY-3-8914", registers_8914),

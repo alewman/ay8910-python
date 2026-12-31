@@ -1,0 +1,27 @@
+{
+ "version": 1,
+ "name": "reset-after-divider-ym2149",
+ "variant": "YM2149",
+ "clocks": 1052,
+ "events": [
+  [16, "divider", 2, 0],
+  [16, "write", 7, 62],
+  [16, "write", 8, 15],
+  [16, "write", 9, 16],
+  [16, "write", 0, 3],
+  [16, "write", 1, 0],
+  [16, "write", 11, 1],
+  [16, "write", 12, 0],
+  [16, "write", 13, 14],
+  [237, "reset", 0, 0],
+  [284, "write", 7, 62],
+  [284, "write", 8, 15],
+  [284, "write", 9, 16],
+  [284, "write", 0, 3],
+  [284, "write", 1, 0],
+  [284, "write", 11, 1],
+  [284, "write", 12, 0],
+  [284, "write", 13, 14],
+  [505, "reset", 0, 0]
+ ]
+}

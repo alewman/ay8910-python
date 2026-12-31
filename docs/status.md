@@ -67,6 +67,14 @@ day where the die model is: it agrees with all 23 it can judge, the six new ones
 that ignores a data byte alone, and one that keeps its ports at /RESET, it refuses. `scripts/mutation.py`: 67 of 67 caught, 64 of
 67 by the 30 examples alone, the same three missed as before.
 
+**A conformance example for /RESET after a divider event, 2026-12-31** (CPython 3.12): the YM2149's /SEL
+pin sets `clock_divider`, and `/RESET` leaves it as the board set it (`4918994`). `scripts/make_examples.py`
+gains `reset-after-divider-ym2149`: the divider taken to 2, a tone and an envelope, /RESET, then the same sound
+again; the trace's changes stay at the halved rate after the reset, and the old engine (which reset the divider
+to the part's own value) differs at trace line 21. The quick tests: 342 pass (one new), 11 deselected; `python
+-m ruff check .` and `ruff format --check .` clean (ruff 0.15.22, 25 files). The example is this core's word
+alone (the AY-3-8910's die model has no /SEL pin). The other thirty examples are unchanged, byte for byte.
+
 ## What has not been rerun, and why that is safe
 
 - **Rungs 1 and 3 in full** (hours under Icarus Verilog) were last run on 2026-11-14 on the
