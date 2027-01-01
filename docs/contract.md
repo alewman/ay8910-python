@@ -115,7 +115,7 @@ chip.port_a_out = set_mapper_lines  # called with the levels the chip drives
 - A port that is not bonded out (`ports`) is never asked and never told; its
   register still stores, and reads as pull-ups or as its latch.
 
-## Four cases at the edges
+## Five cases at the edges
 
 The code does these, the text above does not say them, and a port must do the same.
 
@@ -125,6 +125,7 @@ The code does these, the text above does not say them, and a port must do the sa
 | Time runs after /RESET with no shape written | The envelope falls once from the top and stays at 0, as shape 0 does. It is heard only by a channel whose volume has its envelope bit | die-derived: the die model and the core agree on it in the `random_events` and `random_busy_3` streams of `scripts/streams.py` ([claims.md](claims.md)). On the Yamaha parts it is taken from the AY |
 | `read_register(r)` on a deselected chip | It answers as if the chip were selected, where `read()` gives $FF | this core's choice: it is a look at the chip, not a bus cycle |
 | `reset()` while a port with a listener is an output | The listener is told $FF, unless the chip was driving $FF already | that the port becomes an input is the makers' ([claims.md](claims.md)); that the listener is told, from inside `reset()`, is this core's choice |
+| A half or a quarter of an envelope level that does not divide evenly (`AY8914`) | It is rounded down, as if the level's code were shifted right: a half of 15 is 7, a quarter is 3 | this core's choice, not measured |
 
 ## The outputs
 
